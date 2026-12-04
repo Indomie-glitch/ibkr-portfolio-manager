@@ -221,6 +221,43 @@ export function describeAverage(value) {
   return 'Your holdings mostly move together'
 }
 
+// RSK 03's views (#357): the largest holdings by money, with numbers, or every holding in clustered
+// order (colour only). Answers from before #357 have neither list: holdings as they came.
+export const HEATMAP_TOP = 10
+
+export function heatmapSymbols(section, all) {
+  if (all) return section.order ?? section.symbols
+  return (section.by_weight ?? section.symbols).slice(0, HEATMAP_TOP)
+}
+
+// Looks up any pair in either order; seen from the other side, b_per_a is the move per 1% of the
+// other holding: cov / var(b) = correlation² / (cov / var(a))
+export function pairFinder(pairs) {
+  const byKey = new Map(pairs.map((p) => [`${p.a}|${p.b}`, p]))
+  return (x, y) => {
+    const pair = byKey.get(`${x}|${y}`)
+    if (pair) return pair
+    const other = byKey.get(`${y}|${x}`)
+    if (!other) return null
+    return { ...other, a: other.b, b: other.a, b_per_a: other.b_per_a ? other.correlation ** 2 / other.b_per_a : null }
+  }
+}
+
+const GROUPS_SHOWN = 3
+
+// The line above the grid: "4 Financials holdings move as one (avg +0.66) · 5 Materials holdings
+// move as one (avg +0.62)"
+export function correlationGroupsLine(groups) {
+  if (!groups?.length) return 'No group of your holdings moves as one.'
+  const parts = groups.slice(0, GROUPS_SHOWN).map((g) => {
+    const who = g.name ? `${g.symbols.length} ${g.name} holdings` : `${g.symbols.length} holdings`
+    return `${who} move as one (avg ${corr(g.average)})`
+  })
+  const more = groups.length - GROUPS_SHOWN
+  if (more > 0) parts.push(`${more} more ${more === 1 ? 'group' : 'groups'}`)
+  return parts.join(' · ')
+}
+
 // The heatmap's hover text for a pair: "Moved the same way on 66% of days in the last year. When CBA
 // fell 2%, BHP tended to fall about 1%."
 export function pairTooltip(pair, period) {

@@ -119,7 +119,7 @@ export const EXPLAINERS = {
   correlation: {
     title: 'Correlation',
     what: 'How closely two holdings move together, from −1 (opposite) to +1 (always together).',
-    consider: 'A holding with a low correlation to your largest one steadies a portfolio the most.',
+    consider: 'A holding with a low correlation to your largest one steadies a portfolio the most. With many holdings, the All view puts those that move together next to each other, so groups show as blocks.',
     yours: ({ section }) => correlationYours(section),
   },
   volatility_beta: {
@@ -313,13 +313,20 @@ export function currencyYours(section, period, base) {
 
 // "Your average is +0.23: your holdings mostly move independently, which helps, … CBA and BHP move
 // together most (+0.48)."
-export function correlationYours({ average, most_related: most }) {
+export function correlationYours({ average, most_related: most, groups }) {
   if (average == null || !most) return null
   let text = `Your average is ${corr(average)}: `
   if (average < 0.3) text += 'your holdings mostly move independently, which helps, because when one falls the others often don’t.'
   else if (average < 0.6) text += 'your holdings often move together, so a fall in one is often matched by falls in others.'
   else text += 'your holdings mostly move together, so they tend to fall at the same time.'
-  return `${text} ${most.a} and ${most.b} move together most (${corr(most.correlation)}).`
+  text += ` ${most.a} and ${most.b} move together most (${corr(most.correlation)}).`
+  // Groups that move as one act like a single larger holding (#357)
+  const big = groups?.[0]
+  if (big) {
+    const who = big.name ? `your ${big.name} holdings (${listNames(big.symbols)})` : listNames(big.symbols)
+    text += ` ${who.charAt(0).toUpperCase()}${who.slice(1)} move as one, so together they act like one larger holding.`
+  }
+  return text
 }
 
 // "Two patterns explain 68%: Australian market (CBA, BHP, TLS and APA) and US tech (Apple) (AAPL)."
