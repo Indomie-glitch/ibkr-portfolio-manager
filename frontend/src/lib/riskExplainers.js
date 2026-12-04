@@ -142,7 +142,7 @@ export const EXPLAINERS = {
   },
   factors: {
     title: 'Hidden factors',
-    what: 'A few shared patterns that explain most of how your holdings move.',
+    what: 'A few shared patterns that explain most of how your holdings move. Every holding counts equally here, whatever its size, so a large holding that moves on its own can matter a lot to you but little to the factors.',
     consider: 'Holdings that follow different patterns from your largest one would spread where your results come from.',
     yours: ({ section }) => factorsYours(section),
   },
@@ -329,23 +329,23 @@ export function correlationYours({ average, most_related: most, groups }) {
   return text
 }
 
-// "Two patterns explain 68%: Australian market (CBA, BHP, TLS and APA) and US tech (Apple) (AAPL)."
-export function factorsYours({ factors, loadings, count }) {
+// "Two patterns explain 68%: Australian market (CBA, BHP, TLS and APA) and Financials vs Materials
+// (QBE, CBA against BHP, RIO). …" Uses each factor's top loaders (#358)
+export function factorsYours({ factors, count }) {
   if (!factors?.length) return null
-  const followers = (key) =>
-    loadings
-      .filter((l) => (l[key] ?? 0) >= 0.4)
-      .sort((a, b) => b[key] - a[key])
-      .map((l) => l.symbol)
-  // A factor that's one holding on its own is already named after it
-  const describe = (factor, key) => {
-    const who = followers(key)
-    const alone = who.length === 0 || (who.length === 1 && who[0] === factor.top_holding)
-    return alone ? factor.name : `${factor.name} (${listNames(who)})`
+  const describe = (factor) => {
+    const withs = factor.moves_with ?? []
+    const against = factor.against ?? []
+    // A factor that's one holding on its own (named after it, e.g. "US tech (Apple)") needs no list
+    const alone = withs.length === 1 && withs[0] === factor.top_holding
+    if ((!withs.length || alone) && !against.length) return factor.name
+    if (!against.length) return `${factor.name} (${listNames(withs)})`
+    if (!withs.length) return `${factor.name} (against ${listNames(against)})`
+    return `${factor.name} (${listNames(withs)} against ${listNames(against)})`
   }
-  if (count <= 2) return `One pattern explains ${pct(factors[0].share, { decimals: 0 })}: ${describe(factors[0], 'f1')}.`
+  if (count <= 2) return `One pattern explains ${pct(factors[0].share, { decimals: 0 })}: ${describe(factors[0])}.`
   const share = pct(factors[0].share + factors[1].share, { decimals: 0 })
-  return `Two patterns explain ${share}: ${describe(factors[0], 'f1')} and ${describe(factors[1], 'f2')}. The rest is each holding moving on its own.`
+  return `Two patterns explain ${share}: ${describe(factors[0])} and ${describe(factors[1])}. The rest is each holding moving on its own.`
 }
 
 // "Your holdings returned 26.2% with 19.8% volatility. After the 4.6% you'd have earned in cash, …"
