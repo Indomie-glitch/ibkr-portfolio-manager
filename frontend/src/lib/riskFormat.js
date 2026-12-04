@@ -1,5 +1,5 @@
 // Text for the Risk page's command bar, data notes and toolbar subtitle (Figma Risk / V5A).
-import { currencyName, currencyPlace, formatDate, prefixFor } from './format.js'
+import { currencyName, currencyPlace, formatCompactMoney, formatDate, prefixFor } from './format.js'
 import { bySellTime } from './rows.js'
 
 export const PERIODS = ['3M', '1Y', '3Y']
@@ -33,6 +33,38 @@ export function leftOutNote(meta) {
     return `Left out: none · ${all} a full ${PERIOD_WORDS[meta.period] ?? 'period'} of prices`
   }
   return `Left out: ${left.map((h) => `${h.symbol} (${h.reason})`).join(' · ')}`
+}
+
+const PALETTE_SIZE = 5 // --chart-1 to --chart-5
+const OTHER_BELOW = 0.03
+const OTHER_COLOUR = 'var(--risk-faint)'
+
+// RSK 02's segments for one bar (parts: [{name, share}], largest first), each with its colour; no
+// colour is used twice (#359). Up to five parts are shown as they are. With more, up to five of at
+// least 3% keep their name and the rest become a grey "Other" (members: what's in it). A single
+// leftover keeps its own name.
+export function exposureSegments(parts) {
+  const colour = (i) => (i < PALETTE_SIZE ? `var(--chart-${i + 1})` : OTHER_COLOUR)
+  const coloured = (list) => list.map((p, i) => ({ ...p, colour: colour(i) }))
+  if (parts.length <= PALETTE_SIZE) return coloured(parts)
+  const named = parts.filter((p) => p.share >= OTHER_BELOW && p.name !== 'Other').slice(0, PALETTE_SIZE)
+  const rest = parts.filter((p) => !named.includes(p))
+  if (rest.length <= 1) return coloured([...named, ...rest])
+  const other = { name: 'Other', share: rest.reduce((sum, p) => sum + p.share, 0), colour: OTHER_COLOUR, members: rest }
+  return [...coloured(named), other]
+}
+
+// Under RSK 02: what the three bars split, and how many holdings are missing from them
+export function exposureFootnote(section, meta) {
+  const base = meta.currency
+  const value = formatCompactMoney(section.holdings_value_base, base)
+  const cash = section.cash_base == null ? 'Cash' : `Cash (${formatCompactMoney(section.cash_base, base)})`
+  const left = meta.left_out?.length ?? 0
+  const count = meta.holdings_count
+  const split = left
+    ? `${value} in the ${count} ${count === 1 ? 'holding' : 'holdings'} with prices (${left} left out)`
+    : `your ${value} in holdings`
+  return `Measured in ${base}. ${cash} is left out, so these split ${split}.`
 }
 
 // Anything else the numbers depend on: a price index used instead of a total return index, or
