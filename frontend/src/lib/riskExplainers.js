@@ -12,6 +12,7 @@ import {
   sellTime,
   shortDate,
   tenPercentMove,
+  zScore,
 } from './riskFormat.js'
 
 const pts = (v) => Math.abs(v * 100).toFixed(1)
@@ -194,7 +195,7 @@ export const EXPLAINERS = {
   },
   bankruptcy: {
     title: 'Bankruptcy risk · Altman Z',
-    what: 'A score from a company’s accounts that estimates the risk of financial distress.',
+    what: 'A score from a company’s accounts that estimates the risk of financial distress. Scores above 10 show as 10+: past that, the score mostly reflects how highly the market values the company, not how much safer it is.',
     consider: 'A low score is a prompt to read the company’s debt and cash flow, not a prediction that it will fail.',
     yours: ({ section }) => bankruptcyYours(section),
   },
@@ -438,7 +439,7 @@ export function bankruptcyYours({ holdings }) {
   const parts = []
   const safe = scored('safe')
   if (safe.length) {
-    const names = listNames(safe.map((h) => `${h.symbol} (${h.score.toFixed(1)})`))
+    const names = listNames(safe.map((h) => `${h.symbol} (${zScore(h.score)})`))
     parts.push(`${names} ${safe.length === 1 ? 'is' : 'are'} comfortably safe.`)
   }
   const grey = scored('grey')
