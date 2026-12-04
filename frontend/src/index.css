@@ -4992,26 +4992,48 @@ button.ai-source:hover {
   font-weight: 500;
 }
 
-.risk-factors {
+/* RSK 06 (#358): id · bar · share · name and movers, one row per factor across the panel */
+.risk-headline-block {
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px 28px;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.risk-factor-shares {
+.risk-factor-list {
   display: flex;
-  flex: 1 1 200px;
   flex-direction: column;
-  gap: 7px;
-  min-width: 0;
+  gap: 9px;
 }
 
 .risk-factor-row {
   display: grid;
-  grid-template-columns: 22px minmax(60px, 170px) 34px;
-  gap: 8px;
+  grid-template-columns: 22px minmax(60px, 140px) 34px minmax(0, 1fr);
+  gap: 8px 10px;
   align-items: center;
+}
+
+.risk-factor-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.risk-factor-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.risk-factor-movers {
+  overflow: hidden;
+  color: var(--risk-faint);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .risk-factor-id {

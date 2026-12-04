@@ -58,5 +58,7 @@ describe('show all', () => {
     expect(showAllLabel(5, false)).toBeNull()
     expect(showAllLabel(0, false)).toBeNull()
     expect(showAllLabel(9, false, 9)).toBeNull()
+    expect(showAllLabel(40, false, 0, 'loadings')).toBe('Show all 40 loadings')
+    expect(showAllLabel(40, true, 0, 'loadings')).toBe('Hide loadings')
   })
 })

@@ -8,10 +8,12 @@ export function visibleRows(rows, expanded, limit = ROW_LIMIT) {
   return expanded ? rows : rows.slice(0, limit)
 }
 
-// The row's wording, or null when everything already fits
-export function showAllLabel(total, expanded, limit = ROW_LIMIT) {
+// The row's wording, or null when everything already fits. what: an optional noun, for a list that
+// is hidden entirely until expanded ("Show all 40 loadings", "Hide loadings")
+export function showAllLabel(total, expanded, limit = ROW_LIMIT, what = null) {
   if (total <= limit) return null
-  return expanded ? 'Show fewer' : `Show all ${total}`
+  if (expanded) return what ? `Hide ${what}` : 'Show fewer'
+  return what ? `Show all ${total} ${what}` : `Show all ${total}`
 }
 
 // A sorted copy of rows by value(row). Rows without a number go last, in the order they came.

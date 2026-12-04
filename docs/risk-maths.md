@@ -447,11 +447,27 @@ stocks.
 5. **Names:** each factor's daily returns (the standardised returns mixed by its eigenvector) are
    compared with the ASX 200 and the S&P 500. If one of them correlates at least 0.5 with the
    factor, the factor is named after it: "Australian market", or for the US the main holding's
-   industry and name, such as "US tech (Apple)". Otherwise it's named after the holding that loads on
-   it most: "Mostly Apple".
+   industry and name, such as "US tech (Apple)". Otherwise it's named from the sectors of its **top
+   loaders** (never a single stock): the holdings whose loading is at least 0.3 on each side, up to
+   5 a side, strongest first. Each side gets the sector more than half of its holdings are in, or
+   its two most common sectors, and the name is "positive side vs negative side":
+   "Financials vs Materials" when banks rise as miners fall on the days this pattern moves. With only
+   one side (or the same sector on both) it's that sector alone, and "Mixed pattern" when no holding
+   loads 0.3 or more or no sector is known. The panel lists the top loaders: "Moves with: QBE, CBA,
+   WBC · Against: BHP, RIO, S32".
 
 An eigenvector and its negative describe the same pattern, so each factor's sign is chosen to make its
-loadings add up to a positive number.
+loadings add up to a positive number. That's what decides which side is "moves with".
+
+**Every holding counts equally.** The factors come from the correlation matrix, which ignores how much
+money is in each holding. A holding that is most of your money but moves on its own (Apple next to
+Australian banks and miners, say) loads little on the first factors even though it drives your
+results; RSK 01 Concentration shows that side.
+
+**Example (naming).** Seven holdings with loadings on a factor of CBA 0.6, QBE 0.8, WBC 0.5 (Financials),
+BHP −0.7, RIO −0.4, S32 −0.3 (Materials) and APA 0.1 (Utilities), and no index correlating 0.5 with it.
+Moves with: QBE, CBA, WBC (APA's 0.1 is too weak); against: BHP, RIO, S32. Name: "Financials vs
+Materials".
 
 ### Example
 

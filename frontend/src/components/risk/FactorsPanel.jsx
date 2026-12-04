@@ -1,29 +1,48 @@
-import { corr, corrColour, factorsHeadline, pct } from '../../lib/riskFormat.js'
+import { useState } from 'react'
+import { corr, corrColour, factorMoversText, factorsHeadline, pct } from '../../lib/riskFormat.js'
+import ShowAllRow from '../ShowAllRow.jsx'
 
-// RSK 06 Hidden factors (Figma 106:1111): how much each factor explains, and how strongly each holding
-// follows the first two (amber with the factor, blue against it).
+// RSK 06 Hidden factors (Figma 106:1111): one row per factor across the panel (#358): its share of
+// the movement, its name and the holdings that follow it most on each side. The holdings' loadings
+// on the first two factors (amber with the factor, blue against it) are behind Show all.
 export default function FactorsPanel({ section }) {
   const { factors, loadings } = section
+  const [open, setOpen] = useState(false)
   if (!factors.length) return <p className="risk-panel-note">{section.note}</p>
+  const rows = factors.slice(0, 5)
   // Bars are drawn against the largest share rounded up to the next 5%
-  const scale = Math.ceil(Math.max(...factors.map((f) => f.share ?? 0)) * 20) / 20 || 1
+  const scale = Math.ceil(Math.max(...rows.map((f) => f.share ?? 0)) * 20) / 20 || 1
   const shown = factors.slice(0, 2)
   return (
     <>
-      <p className="risk-headline">{factorsHeadline(section)}</p>
-      <div className="risk-factors">
-        <div className="risk-factor-shares">
-          <p className="risk-small-caps tight">Share of movement explained</p>
-          {factors.slice(0, 5).map((f, i) => (
-            <div className="risk-factor-row" key={f.id}>
-              <span className={`risk-factor-id ${i < 2 ? 'amber' : ''}`}>{f.id}</span>
-              <span className="risk-bar wide" aria-hidden="true">
+      <div className="risk-headline-block">
+        <p className="risk-headline">{factorsHeadline(section)}</p>
+        <p className="risk-footnote">Every holding counts equally here, whatever its size.</p>
+      </div>
+      <div className="risk-factor-list" role="table" aria-label="Share of movement each factor explains">
+        {rows.map((f, i) => {
+          const movers = factorMoversText(f)
+          return (
+            <div className="risk-factor-row" role="row" key={f.id}>
+              <span role="cell" className={`risk-factor-id ${i < 2 ? 'amber' : ''}`}>
+                {f.id}
+              </span>
+              <span role="cell" className="risk-bar wide" aria-hidden="true">
                 <span className={`risk-bar-fill ${i < 2 ? 'amber' : 'muted'}`} style={{ width: `${((f.share ?? 0) / scale) * 100}%` }} />
               </span>
-              <span className="risk-factor-share">{pct(f.share, { decimals: 0 })}</span>
+              <span role="cell" className="risk-factor-share">
+                {pct(f.share, { decimals: 0 })}
+              </span>
+              <span role="cell" className="risk-factor-text">
+                <span className="risk-factor-name">{f.name}</span>
+                {movers && <span className="risk-factor-movers">{movers}</span>}
+              </span>
             </div>
-          ))}
-        </div>
+          )
+        })}
+      </div>
+      <ShowAllRow total={loadings.length} limit={0} expanded={open} onToggle={() => setOpen(!open)} what="loadings" />
+      {open && (
         <div
           className="risk-loadings"
           role="table"
@@ -56,10 +75,10 @@ export default function FactorsPanel({ section }) {
             </span>
           ))}
         </div>
-      </div>
+      )}
       <p className="risk-footnote">
-        Each factor is a pattern several holdings share. The numbers show how strongly each holding follows it: amber
-        moves with the factor, blue moves against it.
+        Each factor is a pattern several holdings share. Moves with: the holdings that follow it most. Against: those
+        that tend to go the other way when it moves.
       </p>
     </>
   )

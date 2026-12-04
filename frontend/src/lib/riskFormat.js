@@ -272,6 +272,14 @@ export function pairTooltip(pair, period) {
   return parts.join(' ')
 }
 
+// A factor's top loaders (#358): "Moves with: BHP, RIO, MIN · Against: WDS, STO", or null
+export function factorMoversText(factor) {
+  const parts = []
+  if (factor.moves_with?.length) parts.push(`Moves with: ${factor.moves_with.join(', ')}`)
+  if (factor.against?.length) parts.push(`Against: ${factor.against.join(', ')}`)
+  return parts.join(' · ') || null
+}
+
 const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five']
 
 // "Two factors explain 68% of how your holdings move." (one factor when there are only two holdings,
