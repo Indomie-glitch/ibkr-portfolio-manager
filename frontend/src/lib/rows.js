@@ -31,6 +31,9 @@ export const byMoneyShare = (rows) => sortRows(rows, (r) => r.weight, { descendi
 // RSK 04: volatility, highest first
 export const byVolatility = (rows) => sortRows(rows, (r) => r.volatility, { descending: true })
 
+// RSK 12: time to sell, slowest first
+export const bySellTime = (rows) => sortRows(rows, (r) => r.days, { descending: true })
+
 // RSK 11: Altman Z score, lowest first, so distress and the grey zone lead; unscored rows
 // (banks, unavailable) go last
 export const byZScore = (rows) => sortRows(rows, (r) => r.score)

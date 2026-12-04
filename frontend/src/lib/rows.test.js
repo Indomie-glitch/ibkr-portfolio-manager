@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { byMoneyShare, byVolatility, byZScore, showAllLabel, sortRows, visibleRows } from './rows.js'
+import { byMoneyShare, bySellTime, byVolatility, byZScore, showAllLabel, sortRows, visibleRows } from './rows.js'
 
 const symbols = (rows) => rows.map((r) => r.symbol)
 
@@ -29,6 +29,11 @@ describe('sorting', () => {
       { symbol: 'APA', zone: 'distress', score: 1.1 },
     ]
     expect(symbols(byZScore(rows))).toEqual(['XYZ', 'APA', 'TLS', 'AAPL', 'CBA', 'ETF'])
+  })
+
+  it('time to sell, slowest first', () => {
+    const rows = [{ symbol: 'A', days: 0.1 }, { symbol: 'B', days: 3 }, { symbol: 'C', days: null }]
+    expect(symbols(bySellTime(rows))).toEqual(['B', 'A', 'C'])
   })
 
   it('leaves the list it was given alone', () => {
