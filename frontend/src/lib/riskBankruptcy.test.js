@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { zoneLabel } from './riskFormat.js'
-import { bankruptcyYours } from './riskExplainers.js'
+import { zScore, zoneLabel } from './riskFormat.js'
+import { bankruptcyYours, explainerText } from './riskExplainers.js'
 import { clearRiskRequests, loadBankruptcy } from './riskData.js'
 
 vi.mock('./api.js', () => ({ fetchRisk: vi.fn(), fetchRiskBankruptcy: vi.fn() }))
@@ -21,6 +21,17 @@ describe('bankruptcy risk', () => {
 
   it('zones', () => {
     expect(ANSWER.holdings.map(zoneLabel)).toEqual(['Safe', 'Safe', 'Grey', 'Distress*', 'Not used for banks'])
+  })
+
+  it('scores above 10 read 10+', () => {
+    expect([4.62, 10, 10.01, 22, -0.4, null].map(zScore)).toEqual(['4.6', '10.0', '10+', '10+', '-0.4', '—'])
+  })
+
+  it('the explainer says why, and uses 10+ too', () => {
+    const holdings = [{ symbol: 'SPCX', zone: 'safe', score: 22 }]
+    const text = explainerText('bankruptcy', { section: { holdings }, meta: null })
+    expect(text.what).toContain('10+')
+    expect(text.yours).toBe('SPCX (10+) is comfortably safe.')
   })
 
   it('What yours means, like the design', () => {

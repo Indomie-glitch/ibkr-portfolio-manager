@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { zoneLabel } from '../../lib/riskFormat.js'
+import { Z_SCORE_CAP, zScore, zoneLabel } from '../../lib/riskFormat.js'
 import { byZScore, visibleRows } from '../../lib/rows.js'
 import ShowAllRow from '../ShowAllRow.jsx'
 
 const ZONE_CLASS = { safe: 'gain', grey: 'amber', distress: 'loss' }
 
 // RSK 11 Bankruptcy risk (Figma 106:1389): each company's Altman Z score from its latest annual
-// accounts, its zone, and a bar up to a score of 10
+// accounts, its zone, and a bar up to a score of 10 (higher ones read 10+)
 export default function BankruptcyPanel({ section }) {
   const [expanded, setExpanded] = useState(false)
   const shown = visibleRows(byZScore(section.holdings), expanded)
@@ -24,7 +24,7 @@ export default function BankruptcyPanel({ section }) {
             Zone
           </span>
           <span role="columnheader">
-            <span className="visually-hidden">Score out of 10</span>
+            <span className="visually-hidden">Score, bar full at 10</span>
           </span>
         </div>
         {shown.map((h) => (
@@ -34,7 +34,7 @@ export default function BankruptcyPanel({ section }) {
               <span className="risk-mix-caption">{h.name}</span>
             </span>
             <span role="cell" className="num risk-mono">
-              {h.score == null ? '—' : h.score.toFixed(1)}
+              {zScore(h.score)}
             </span>
             <span role="cell" className={`num risk-zone ${ZONE_CLASS[h.zone] ?? 'muted'}`}>
               {zoneLabel(h)}
@@ -43,7 +43,7 @@ export default function BankruptcyPanel({ section }) {
               {h.score != null && (
                 <span
                   className={`risk-bar-fill ${ZONE_CLASS[h.zone] === 'amber' ? 'amber' : ZONE_CLASS[h.zone]}`}
-                  style={{ width: `${(Math.max(0, Math.min(10, h.score)) / 10) * 100}%` }}
+                  style={{ width: `${(Math.max(0, Math.min(Z_SCORE_CAP, h.score)) / Z_SCORE_CAP) * 100}%` }}
                 />
               )}
             </span>

@@ -271,6 +271,16 @@ export function mixLabel(mix, count) {
   }
 }
 
+// Past this the Altman Z score says more about how highly the market values the company than about
+// its risk of distress (#355); the panel's bar is full here too
+export const Z_SCORE_CAP = 10
+
+// 4.62 -> "4.6", 22.0 -> "10+", null -> "—"
+export function zScore(score) {
+  if (score == null) return '—'
+  return score > Z_SCORE_CAP ? `${Z_SCORE_CAP}+` : score.toFixed(1)
+}
+
 // RSK 11's zone text: "Safe", "Grey", "Distress*" for a utility, "Not used for banks"
 export function zoneLabel(row) {
   switch (row.zone) {
