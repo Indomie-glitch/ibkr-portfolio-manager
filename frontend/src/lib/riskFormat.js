@@ -1,5 +1,6 @@
 // Text for the Risk page's command bar, data notes and toolbar subtitle (Figma Risk / V5A).
 import { currencyName, currencyPlace, formatDate, prefixFor } from './format.js'
+import { bySellTime } from './rows.js'
 
 export const PERIODS = ['3M', '1Y', '3Y']
 export const DEFAULT_PERIOD = '1Y'
@@ -307,6 +308,26 @@ export function sellTime(row) {
   const hours = Math.floor(minutes / 60)
   const rest = Math.round(minutes - hours * 60)
   return rest ? `${hours} h ${rest} min` : `${hours} h`
+}
+
+// RSK 12 lists only holdings that take a minute or more to sell, slowest first (#356); the others are
+// counted: under a minute, or unknown when there's no volume figure to work it out from
+export function splitBySellTime(holdings) {
+  const known = holdings.filter((h) => h.days != null)
+  const listed = bySellTime(known.filter((h) => h.days >= 1 || h.minutes >= 1))
+  return { listed, quick: known.length - listed.length, unknown: holdings.length - known.length }
+}
+
+// "38 others: under a minute", or null when there are none
+export function quickSellLine(quick) {
+  if (!quick) return null
+  return `${quick} ${quick === 1 ? 'other' : 'others'}: under a minute`
+}
+
+// "2 holdings: no volume figure", so an unknown time isn't read as a quick one
+export function unknownSellLine(unknown) {
+  if (!unknown) return null
+  return `${unknown} ${unknown === 1 ? 'holding' : 'holdings'}: no volume figure`
 }
 
 // Green under a day, amber up to 5 trading days, red beyond

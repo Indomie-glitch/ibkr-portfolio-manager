@@ -201,7 +201,7 @@ export const EXPLAINERS = {
   },
   liquidity: {
     title: 'Liquidity',
-    what: 'How quickly you could sell each holding without your own selling moving the price.',
+    what: 'How quickly you could sell each holding without your own selling moving the price, assuming you trade no more than 10% of a normal day’s volume.',
     consider: 'Liquidity matters most for small companies, thinly traded stocks and big positions.',
     yours: ({ section }) => liquidityYours(section),
   },
