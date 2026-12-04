@@ -221,24 +221,43 @@ def currency_section(inputs):
 SECTOR_WORDS = {"Technology": "tech", "Financial Services": "financials", "Basic Materials": "materials",
                 "Communication Services": "communication", "Healthcare": "healthcare", "Energy": "energy"}
 FACTOR_INDEX_MIN = 0.5  # a factor is named after an index only if their returns correlate at least this much
+LOADER_MIN = 0.3  # a holding "moves with" (or against) a factor when its loading is at least this far from 0
+LOADERS_SHOWN = 5  # top loaders listed on each side
 
 
-def factor_name(index_corr, top_holding):
-    """"Australian market", "US tech (Apple)" or "Mostly Apple"."""
+def top_loaders(loadings, holdings):
+    """The holdings that follow a factor most on each side (#358): (moves_with, against), each the
+    holdings whose loading is at least LOADER_MIN from 0 on that side, strongest first, up to
+    LOADERS_SHOWN. Loadings are signed so they add up to a positive number (risk.pca), so "with" is
+    the positive side."""
+    order = np.argsort(-np.abs(loadings), kind="stable")
+    with_ = [holdings[i] for i in order if loadings[i] >= LOADER_MIN][:LOADERS_SHOWN]
+    against = [holdings[i] for i in order if loadings[i] <= -LOADER_MIN][:LOADERS_SHOWN]
+    return with_, against
+
+
+def factor_name(index_corr, top_holding, moves_with=(), against=()):
+    """"Australian market" or "US tech (Apple)" when the factor's returns correlate 0.5 or more with an
+    index; otherwise from the sectors of its top loaders (#358): "Financials vs Materials" with both
+    sides, "Energy" with one, "Mixed pattern" when no holding follows it clearly or no sector is
+    known. Never a single stock's name."""
     market, strength = max(index_corr.items(), key=lambda item: abs(item[1] or 0))
-    name = top_holding["name"] or top_holding["symbol"]
     if strength is not None and abs(strength) >= FACTOR_INDEX_MIN:
         if market == "ASX":
             return "Australian market"
         word = SECTOR_WORDS.get(top_holding.get("sector"), "market")
-        return f"US {word} ({name})"
-    return f"Mostly {name}"
+        return f"US {word} ({top_holding['name'] or top_holding['symbol']})"
+    side_with, side_against = sectors_label(moves_with), sectors_label(against)
+    if side_with and side_against and side_with != side_against:
+        return f"{side_with} vs {side_against}"
+    return side_with or side_against or "Mixed pattern"
 
 
 def factors_section(inputs):
     """The few shared patterns behind how the holdings move (#105): principal components of the
     correlation matrix, each factor's share of the variance, the holdings' loadings on the first two,
-    and a name for each factor."""
+    a name for each factor and its top loaders on each side (#358). Every holding counts equally:
+    the correlation matrix ignores how much money is in each."""
     n = len(inputs.holdings)
     if n < 2:
         return {"factors": [], "loadings": [], "top2_share": None, "count": n,
@@ -249,8 +268,11 @@ def factors_section(inputs):
         index_corr = {market: _round(np.corrcoef(factor_returns[:, k], inputs.benchmark_returns[market])[0, 1], 3)
                       for market in ("ASX", "US")}
         top = inputs.holdings[int(np.argmax(np.abs(loadings[:, k])))]
-        factors.append({"id": f"F{k + 1}", "share": _round(shares[k]), "name": factor_name(index_corr, top),
-                        "top_holding": top["symbol"], "index_correlation": index_corr})
+        moves_with, against = top_loaders(loadings[:, k], inputs.holdings)
+        factors.append({"id": f"F{k + 1}", "share": _round(shares[k]),
+                        "name": factor_name(index_corr, top, moves_with, against),
+                        "top_holding": top["symbol"], "index_correlation": index_corr,
+                        "moves_with": [h["symbol"] for h in moves_with], "against": [h["symbol"] for h in against]})
     return {
         "factors": factors,
         "loadings": [{"symbol": h["symbol"], "f1": _round(loadings[i, 0], 3), "f2": _round(loadings[i, 1], 3)}
