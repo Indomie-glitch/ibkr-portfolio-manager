@@ -5,7 +5,9 @@ import { companyKeys, filterCompanies, readTime, usd, weekChange } from '../../l
 import { pipelineExplainer } from '../../lib/pipelineExplainers.js'
 import { StockNavContext } from '../../lib/stockNav.js'
 import { usePolled } from '../../hooks/usePolled.js'
+import { visibleRows } from '../../lib/rows.js'
 import InfoButton from '../risk/InfoButton.jsx'
+import ShowAllRow from '../ShowAllRow.jsx'
 
 const SHOWN = 9
 const STATUS_LABEL = {
@@ -96,7 +98,7 @@ export default function CompaniesPanel({ pipeline, companies, onChanged, onClose
   const [all, setAll] = useState(false)
   const [selected, setSelected] = useState(null)
   const rows = filterCompanies(companies ?? [], key)
-  const shown = all ? rows : rows.slice(0, SHOWN)
+  const shown = visibleRows(rows, all, SHOWN)
 
   return (
     <section className="risk-panel pipeline-companies" aria-labelledby="pipeline-companies-title">
@@ -171,11 +173,7 @@ export default function CompaniesPanel({ pipeline, companies, onChanged, onClose
           )
         })}
       </div>
-      {rows.length > SHOWN && (
-        <button type="button" className="pipeline-more" onClick={() => setAll(!all)}>
-          {all ? 'Show fewer' : `Show all ${rows.length}`}
-        </button>
-      )}
+      <ShowAllRow total={rows.length} limit={SHOWN} expanded={all} onToggle={() => setAll(!all)} />
       <p className="risk-panel-note pipeline-footnote">
         Click a company to see the filings read, and open it on the Connections map.
       </p>
