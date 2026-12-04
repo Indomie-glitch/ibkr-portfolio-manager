@@ -69,7 +69,7 @@ The separate programs running on your Mac, and how they connect. There are two w
 flowchart TB
     subgraph bundle["Portfolio Manager.app"]
         direction TB
-        shell["Tauri shell (Rust)<br/>src-tauri/src/<br/>window, menus, sign in,<br/>settings, updates,<br/>remembered API key (encrypted),<br/>Touch ID for borrowing,<br/>links to the browser"]
+        shell["Tauri shell (Rust)<br/>src-tauri/src/<br/>window, menus, sign in,<br/>settings, updates,<br/>remembered API key (encrypted),<br/>Touch ID for borrowing<br/>and raising the order limit,<br/>links to the browser"]
         ui["React frontend<br/>frontend/src/<br/>everything you see"]
         be["Python backend<br/>backend/ (packed by PyInstaller)<br/>FastAPI on a random free port"]
         ibc["IBC + StdinLauncher (Java)<br/>starts Gateway and types<br/>the login for you"]
@@ -117,7 +117,7 @@ flowchart TB
         r_pos["positions.py<br/>/positions /account /quotes<br/>/search /prices /history<br/>/profile /stats /news /performance<br/>/executives"]
         r_flex["flex.py<br/>/lots/status /lots/{id}"]
         r_sum["summaries.py<br/>/summary/... /portfolio-summary/...<br/>/usage"]
-        r_trade["trading.py<br/>/trading/status /orders<br/>/orders/preview /stream<br/>cancel, modify,<br/>/trading/borrowing"]
+        r_trade["trading.py<br/>/trading/status /orders<br/>/orders/preview /stream<br/>cancel, modify,<br/>/trading/borrowing<br/>/trading/order-limit"]
         r_risk["risk.py<br/>/risk /risk/bankruptcy"]
         r_idx["indices.py<br/>/indices /indices/{id}<br/>/indices/{index}/members<br/>/competitors/{id}"]
         r_dir["directors.py<br/>/directors/{id} (GET, POST)<br/>/directors/asx-terms<br/>/people/{id}"]

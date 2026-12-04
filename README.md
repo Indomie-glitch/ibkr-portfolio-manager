@@ -221,7 +221,7 @@ cp .env.example .env
 | `IB_HOST` | IB Gateway host, usually `127.0.0.1` |
 | `IB_PORT` | IB Gateway port (`4002` for paper trading, `4001` for live) |
 | `IB_CLIENT_ID` | API client ID, `1` by default; use a different one if another app is already connected with it |
-| `MAX_ORDER_VALUE` | The largest order allowed, in the account's base currency (default 10000) |
+| `MAX_ORDER_VALUE` | Development only: the largest order allowed, in the account's base currency (whole number from 1 to 10,000,000; default 10000). The Mac app sets it per account in Settings |
 | `IB_FLEX_TOKEN`, `IB_FLEX_QUERY_ID` | Optional: IBKR Flex Web Service token and query ID, for purchase dates and the 12-month CGT date ([setup guide](docs/flex-query.md)); the token is a secret |
 
 ### Run
@@ -335,6 +335,7 @@ cd frontend/src-tauri && cargo test
 | **Trading** | |
 | `GET /trading/status` | Paper or live account, whether orders are allowed (and why not), and the order limit |
 | `POST /orders/preview` | What an order would cost (IB what-if: commission, margin change) and any guardrail problems, without sending it; `borrow` says how much a buy would borrow from IBKR (blocked unless Block borrowing is off); returns a `confirmation_token` when it can be placed |
+| `GET /trading/order-limit` | The order limit for the connected IBKR account, in its base currency, and whether it can be changed here (Mac app only) |
 | `GET /trading/borrowing` | Whether orders that would borrow are blocked for the connected IBKR account (on by default) |
 | `POST /trading/borrowing` | Browser version only: turn blocking back on, or off with `"confirm": "BORROW"` (the Mac app uses Touch ID instead) |
 | `POST /orders` | Places a previewed order: needs the preview's single-use `confirmation_token` (2 minutes, exactly that order); every check runs again first |
@@ -362,8 +363,10 @@ in both the browser version and the Mac app. Orders on a live account use real m
   changed number or a double click can't send something you didn't review.
 * **Limits checked on the server.** Each order is checked again right before it's sent: whole
   shares only, no selling more than you hold (no short selling), and a maximum order value in your
-  base currency (default 10,000; in the browser version set `MAX_ORDER_VALUE` in `.env`, while the
-  Mac app always uses the default).
+  base currency. In the Mac app it's set per IBKR account in Settings > Trading (default 10,000, up
+  to 10,000,000): lowering it applies straight away, raising it needs Touch ID or your Mac password,
+  and orders wait until the app has sent the limit at startup. In the browser version set
+  `MAX_ORDER_VALUE` in `.env`.
 * **No borrowing by default.** IBKR accounts are margin accounts, so IBKR quietly lends money
   instead of rejecting an order that costs more than your cash. The app checks each buy against
   your cash **in the stock's own currency** (with an allowance for fees) and blocks it if it would

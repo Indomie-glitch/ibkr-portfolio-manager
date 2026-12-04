@@ -9,7 +9,7 @@ only thing that keeps this test on paper money is logging in to the paper accoun
 1. Log IB Gateway (or the Mac app) in to the **paper** account. Check the toolbar badge says
    **Paper account** (blue). If it says **Live account** (red), stop and sign in to paper instead.
 2. For the limit test in the browser version, set `MAX_ORDER_VALUE=10000` in `.env` (the default)
-   and restart the backend. The Mac app always uses 10,000.
+   and restart the backend. The Mac app sets it in Settings > Trading > Order limit (default 10,000).
 3. Pick a cheap, liquid stock during market hours (e.g. an ASX 200 stock in the morning, or a
    US large cap at night).
 
@@ -27,7 +27,11 @@ only thing that keeps this test on paper money is logging in to the paper accoun
 | 5 | Buy 1 share with a **market** order | Result sheet goes to "Order filled" with the average price and total incl. commission; Positions shows the holding after Done |
 | 6 | Positions → that holding → **Sell** 1 share (market) | Fills; holding disappears or drops by 1 |
 | 7 | Sell more shares than you hold | Ticket lists "You can sell at most …"; Review Order disabled |
-| 8 | Buy an order worth more than `MAX_ORDER_VALUE` | Ticket lists the limit problem; Review Order disabled |
+| 8 | Buy an order worth more than the order limit | Ticket says "… over your A$10,000 order limit (Settings > Trading)" (browser: MAX_ORDER_VALUE in .env); Review Order disabled |
+| 8e | Mac app: Settings → Trading → **Order limit** → lower it (e.g. 500) → Save, then preview a 1,000 order | Saves without a prompt; the ticket refuses the order and names the 500 limit |
+| 8f | Raise it back to 10,000 → Save → **cancel** Touch ID; then Save again and confirm | Cancel: "Not changed", the limit stays 500. Confirm: saved, the 1,000 order now previews |
+| 8g | Type `10000001`, `2.5` or `1e4` → Save | Refused with a message; nothing saved |
+| 8h | Quit and reopen the app, sign in to the same account, open the ticket at once | The lowered limit applies from the first preview (never the 10,000 default) |
 | 8b | With no USD cash (e.g. an AUD or SGD paper account), **Buy** a US stock | Ticket says how many USD the order would borrow and to convert first; Review Order disabled |
 | 8c | Settings → Trading → turn **Block borrowing** off → **Cancel**, then again → **Allow borrowing** → cancel Touch ID | Switch stays on (green) both times |
 | 8d | Turn it off and confirm with Touch ID or your Mac password (browser: type BORROW) → repeat 8b | Switch is red; the ticket and review sheet show the borrow warning but the order can be placed. Turn it back on afterwards |
