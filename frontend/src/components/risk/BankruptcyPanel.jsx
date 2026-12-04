@@ -1,11 +1,17 @@
+import { useState } from 'react'
 import { zoneLabel } from '../../lib/riskFormat.js'
+import { byZScore, visibleRows } from '../../lib/rows.js'
+import ShowAllRow from '../ShowAllRow.jsx'
 
 const ZONE_CLASS = { safe: 'gain', grey: 'amber', distress: 'loss' }
 
 // RSK 11 Bankruptcy risk (Figma 106:1389): each company's Altman Z score from its latest annual
 // accounts, its zone, and a bar up to a score of 10
 export default function BankruptcyPanel({ section }) {
-  const lowByDesign = section.holdings.filter((h) => h.low_by_design)
+  const [expanded, setExpanded] = useState(false)
+  const shown = visibleRows(byZScore(section.holdings), expanded)
+  // The footnote only explains the asterisks on screen, so it stays short with many holdings
+  const lowByDesign = shown.filter((h) => h.low_by_design)
   return (
     <>
       <div className="risk-table" role="table" aria-label="Altman Z score per holding">
@@ -21,7 +27,7 @@ export default function BankruptcyPanel({ section }) {
             <span className="visually-hidden">Score out of 10</span>
           </span>
         </div>
-        {section.holdings.map((h) => (
+        {shown.map((h) => (
           <div className="risk-z-row risk-table-row roomy" role="row" key={h.symbol}>
             <span role="cell" className="risk-mix-name">
               <span className="risk-symbol">{h.symbol}</span>
@@ -44,6 +50,7 @@ export default function BankruptcyPanel({ section }) {
           </div>
         ))}
       </div>
+      <ShowAllRow total={section.holdings.length} expanded={expanded} onToggle={() => setExpanded(!expanded)} />
       <p className="risk-footnote">
         Above 3 is safe, 1.8 to 3 is a grey zone, below 1.8 is distress.
         {lowByDesign.length > 0 &&
