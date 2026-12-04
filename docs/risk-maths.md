@@ -757,6 +757,9 @@ be sold at the same time.
 
 Green means under a day, amber up to 5 trading days, red longer.
 
+The panel lists only holdings that take a minute or more, slowest first, and counts the rest ("12
+others: under a minute"). A holding with no volume figure is counted separately.
+
 **Example.** 100 shares of a stock that trades 1,000,000 a day: 10% of a day is 100,000 shares, so 100
 shares take 100 ÷ 100,000 = **0.001 days**, about 0.4 minutes of a US session: "< 1 min". 50,000 shares of
 a small company trading 100,000 a day would take 50,000 ÷ 10,000 = **5 trading days**.
