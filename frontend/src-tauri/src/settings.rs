@@ -36,6 +36,10 @@ pub struct Settings {
     /// password, borrowing.rs). Missing = blocked. Only changed by the borrowing commands: save_settings
     /// keeps what's saved here, so the page can't switch it off by itself.
     pub allow_borrowing: BTreeMap<String, bool>,
+    /// The order limit per IBKR account, in its base currency (order_limit.rs). Missing = 10,000.
+    /// Only changed by set_order_limit (raising needs Touch ID or the Mac password): save_settings
+    /// keeps what's saved here.
+    pub order_limit: BTreeMap<String, u64>,
     /// The Keychain items of earlier builds have been deleted (once, without reading them). The
     /// app no longer stores anything secret.
     pub keychain_removed: bool,
@@ -52,6 +56,7 @@ impl Default for Settings {
             ai_model: "claude-haiku-4-5".into(),
             load_index_members: true,
             allow_borrowing: BTreeMap::new(),
+            order_limit: BTreeMap::new(),
             keychain_removed: false,
         }
     }
@@ -129,6 +134,14 @@ mod tests {
         assert!(!upgrade(&mut old));
         assert!(!old.load_index_members);
         assert!(Settings::default().load_index_members);
+    }
+
+    #[test]
+    fn older_files_have_no_order_limits() {
+        let old: Settings = serde_json::from_str(r#"{"version": 3, "gateway_port": 4012}"#).unwrap();
+        assert!(old.order_limit.is_empty());
+        let saved: Settings = serde_json::from_str(r#"{"order_limit": {"DU1": 2000}}"#).unwrap();
+        assert_eq!(saved.order_limit.get("DU1"), Some(&2000));
     }
 }
 

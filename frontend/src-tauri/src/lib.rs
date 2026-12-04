@@ -1,4 +1,5 @@
 mod borrowing;
+mod order_limit;
 mod gateway;
 mod keystore;
 mod session;
@@ -94,6 +95,8 @@ fn send_settings_to_backend(backend: &Backend, settings: &settings::Settings) ->
     backend.send(json!({ "set_setting": "ib_port", "value": settings.gateway_port }))?;
     backend.send(json!({ "set_setting": "index_loader", "value": settings.load_index_members }))?;
     backend.send(json!({ "set_setting": "allow_borrowing", "value": settings.allow_borrowing }))?;
+    // Always sent, even empty: the backend refuses orders until it has this map (#363)
+    backend.send(json!({ "set_setting": "order_limit", "value": settings.order_limit }))?;
     backend.send(json!({ "set_setting": "ai_model", "value": settings.ai_model }))
 }
 
@@ -238,7 +241,10 @@ fn get_settings(app: AppHandle) -> settings::Settings {
 #[tauri::command]
 fn save_settings(app: AppHandle, backend: State<Backend>, mut settings: settings::Settings) -> Result<(), String> {
     // Borrowing is only switched off through allow_borrowing below (Touch ID or the Mac password)
-    settings.allow_borrowing = settings::load(&app).allow_borrowing;
+    // and the order limit only through set_order_limit (raising it needs the same)
+    let saved = settings::load(&app);
+    settings.allow_borrowing = saved.allow_borrowing;
+    settings.order_limit = saved.order_limit;
     settings::save(&app, &settings)?;
     send_settings_to_backend(&backend, &settings)
 }
@@ -284,6 +290,31 @@ fn set_borrowing(app: &AppHandle, account_id: String, allowed: bool) -> Result<(
     }
     settings::save(app, &saved)?;
     app.state::<Backend>().send(json!({ "set_setting": "allow_borrowing", "value": saved.allow_borrowing }))
+}
+
+/// Sets the order limit for this IBKR account (#363). Lowering it (or keeping it) applies at once;
+/// raising it first asks macOS to confirm it's the Mac's owner. Ok(false) when that's cancelled or
+/// fails: the old limit stays. value is a u64, so a fraction, negative or text never arrives.
+#[tauri::command]
+async fn set_order_limit(app: AppHandle, account_id: String, value: u64) -> Result<bool, String> {
+    if account_id.trim().is_empty() {
+        return Err("Not connected to an IBKR account.".into());
+    }
+    let value = order_limit::validate(value)?;
+    let now = order_limit::current(&settings::load(&app).order_limit, &account_id);
+    if order_limit::needs_owner(now, value) {
+        let confirmed = tauri::async_runtime::spawn_blocking(|| borrowing::confirm_owner(order_limit::REASON))
+            .await
+            .map_err(|e| e.to_string())??;
+        if !confirmed {
+            return Ok(false);
+        }
+    }
+    let mut saved = settings::load(&app);
+    saved.order_limit.insert(account_id, value);
+    settings::save(&app, &saved)?;
+    app.state::<Backend>().send(json!({ "set_setting": "order_limit", "value": saved.order_limit }))?;
+    Ok(true)
 }
 
 /// Gateway setup in progress (download, checking, installer open).
@@ -609,6 +640,7 @@ pub fn run() {
             allow_borrowing,
             confirm_borrowing,
             block_borrowing,
+            set_order_limit,
             gateway_status,
             install_gateway,
             login_state,
