@@ -18,7 +18,9 @@ def _symbols(inputs):
 
 def correlation_section(inputs):
     """How each pair of holdings moves together (#103): correlation matrix, the most and least
-    related pairs, the average, and how often each pair moved the same way."""
+    related pairs, the average, and how often each pair moved the same way. Also (#357): the
+    holdings by weight (the default view shows the largest 10), in clustered order (holdings that
+    move together next to each other), and the groups that move as one, named from their sectors."""
     symbols = _symbols(inputs)
     corr = risk.correlation(inputs.returns)
     pair_rows = []
@@ -37,6 +39,11 @@ def correlation_section(inputs):
         "most_related": ranked[-1] if ranked else None,
         "least_related": ranked[0] if ranked else None,
         "average": round(sum(p["correlation"] for p in pair_rows) / len(pair_rows), 3) if pair_rows else None,
+        "by_weight": [symbols[i] for i in np.argsort(-np.asarray(inputs.weights), kind="stable")],
+        "order": [symbols[i] for i in risk.cluster(corr)[0]],
+        "groups": [{"name": sectors_label([inputs.holdings[i] for i in members]),
+                    "symbols": [symbols[i] for i in members], "average": round(average, 3)}
+                   for members, average in risk.correlation_groups(corr)],
     }
 
 
@@ -55,6 +62,24 @@ SECTOR_NAMES = {
 def sector_name(holding):
     sector = holding.get("sector")
     return SECTOR_NAMES.get(sector, sector) if sector else "Unknown"
+
+
+def sectors_label(holdings):
+    """A name for a set of holdings from their sectors (#357, #358): the sector more than half of
+    them are in ("Financials"), else the two most common ("Financials and Materials"); None when no
+    sector is known. Never a single stock's name."""
+    names = [sector_name(h) for h in holdings]
+    known = [n for n in names if n != "Unknown"]
+    if not known:
+        return None
+    # Most common first; ties in the order the holdings came
+    counts = {}
+    for name in known:
+        counts[name] = counts.get(name, 0) + 1
+    ranked = sorted(counts, key=lambda name: -counts[name])
+    if counts[ranked[0]] * 2 > len(names):
+        return ranked[0]
+    return " and ".join(ranked[:2])
 
 
 def _round(value, places=4):
