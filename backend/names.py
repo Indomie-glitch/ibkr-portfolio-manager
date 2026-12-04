@@ -1,5 +1,7 @@
 """Turn IB's company names (all caps, cut off at 28 characters) into display names."""
 
+import re
+
 # IB stops longName at this many characters, so a name this long was probably cut off
 IB_NAME_LIMIT = 28
 
@@ -11,6 +13,9 @@ FIXED_WORDS = {
     "ADR": "ADR", "NL": "NL", "USA": "USA", "US": "US", "UK": "UK",
 }
 VOWELS = set("AEIOUY")
+# What IB tacks on after a hyphen to say which security it is: "RESMED INC-CDI", "SHELL PLC-ADR",
+# "TAIWAN SEMICONDUCTOR-SP ADR", "SPACE EXPLORATION TECHN-CL A"
+SECURITY_SUFFIX = re.compile(r"-(?:(?P<cdi>CDI)|(?:(?:SP|SPON|SPONS) )?(?P<adr>ADR)|CL (?P<share_class>[A-Z]))$")
 
 
 def _word(word, symbol, first):
@@ -25,16 +30,31 @@ def _word(word, symbol, first):
     return "-".join(part[:1] + part[1:].lower() for part in word.split("-"))
 
 
+def _suffix_label(match):
+    if match["share_class"]:
+        return f"Class {match['share_class']}"
+    return match["cdi"] or match["adr"]
+
+
 def display_name(long_name, symbol):
-    """Return (name, truncated) for a company name from IB."""
+    """Return (name, truncated) for a company name from IB. A security suffix goes in brackets
+    ("Resmed Inc (CDI)"); on a cut off name it is dropped, so the name ends where it was cut and the
+    ellipsis that follows reads cleanly."""
     if not long_name:
         return symbol, False
     truncated = len(long_name) >= IB_NAME_LIMIT
+    suffix = SECURITY_SUFFIX.search(long_name)
+    if suffix:
+        long_name = long_name[: suffix.start()]
     # IB moves a leading "The" to the end: "COCA-COLA CO/THE" means "The Coca-Cola Co"
     if long_name.endswith("/THE"):
         long_name = "THE " + long_name[: -len("/THE")]
     words = long_name.split()
     name = " ".join(_word(w, symbol.upper(), i == 0) for i, w in enumerate(words))
+    if truncated:
+        return name.rstrip(" -"), truncated
+    if suffix:
+        name = f"{name} ({_suffix_label(suffix)})"
     return name, truncated
 
 
