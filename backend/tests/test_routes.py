@@ -44,6 +44,7 @@ ENDPOINTS = [
     "GET /summary/{con_id}/history",
     "GET /summary/{con_id}/history/{summary_id}",
     "GET /trading/borrowing",
+    "GET /trading/order-limit",
     "GET /trading/status",
     "GET /usage",
     "POST /directors/asx-terms",

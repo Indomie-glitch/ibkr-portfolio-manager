@@ -89,7 +89,7 @@ async def checked_order(order: OrderRequest, replacing_order_id=None):
     fx_rate = await fx.rate_to_base(contract.currency, base, account_data["fx_rates"])
     held = next((item.position for item in ib.portfolio() if item.contract.conId == order.con_id), 0)
     status = trading.status(ib.managedAccounts())
-    problems, value, value_base = trading.check_order(order.model_dump(), price, fx_rate, held, status)
+    problems, value, value_base = trading.check_order(order.model_dump(), price, fx_rate, held, status, base)
     # Would it borrow from IBKR? Blocked unless switched off for this account (#289)
     # after what open buy orders will use (cash only drops when they fill)
     reserved = await open_buy_commitments(replacing_order_id) if order.action == "BUY" else {}
@@ -137,6 +137,19 @@ def change_borrowing(change: BorrowingChange, request: Request):
         raise HTTPException(status_code=503, detail="IB Gateway is not connected")
     borrowing.save_allowed(account, not change.block)
     return borrowing_setting()
+
+@router.get("/trading/order-limit", dependencies=[Depends(require_ib)])
+async def order_limit():
+    """The order limit for this account, in its base currency (Settings > Trading, #363). value is
+    None while the app is still sending its settings. change_here: false in development, where it
+    is MAX_ORDER_VALUE in .env; the app changes it through its own command (Touch ID to raise it)."""
+    ibkr_account = account_id()
+    try:
+        currency = (await account()).get("currency")
+    except Exception:
+        currency = None  # the row still works; the field just has no currency sign
+    return {"account_id": ibkr_account, "value": config.max_order_value(ibkr_account), "currency": currency,
+            "default": config.ORDER_LIMIT_DEFAULT, "max": config.ORDER_LIMIT_MAX, "change_here": config.IN_APP}
 
 @router.post("/orders/preview", dependencies=[Depends(require_ib)])
 async def preview_order(order: OrderRequest, request: Request):
