@@ -714,7 +714,8 @@ $$Z = 1.2A + 1.4B + 3.3C + 0.6D + 1.0E$$
 
 The weights (1.2, 1.4, …) are the ones Altman fitted to tell companies that later failed from ones
 that didn't. **Zones:** above 3 is *safe*, 1.8 to 3 a *grey zone*, below 1.8 *distress*. The bar on the
-panel goes up to 10.
+panel goes up to 10, and a score above 10 is shown as **10+**: $D$ grows with the share price, so a very
+highly valued company scores very high whatever its accounts say. The API answer keeps the exact score.
 
 **Where it doesn't fit:**
 
