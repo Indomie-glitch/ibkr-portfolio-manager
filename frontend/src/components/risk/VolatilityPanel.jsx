@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { pct, ratio } from '../../lib/riskFormat.js'
+import { byVolatility, visibleRows } from '../../lib/rows.js'
+import ShowAllRow from '../ShowAllRow.jsx'
 
 const MARKET_CODES = { ASX: 'AU', US: 'US' }
 
@@ -6,6 +9,7 @@ const MARKET_CODES = { ASX: 'AU', US: 'US' }
 // its home index (amber above 1), and the portfolio's figures.
 export default function VolatilityPanel({ section }) {
   const { holdings, portfolio } = section
+  const [expanded, setExpanded] = useState(false)
   // Bars are drawn against the largest volatility rounded up to the next 10%
   const scale = Math.max(0.1, Math.ceil(Math.max(...holdings.map((h) => h.volatility ?? 0)) * 10) / 10)
   return (
@@ -25,7 +29,7 @@ export default function VolatilityPanel({ section }) {
             Vs
           </span>
         </div>
-        {holdings.map((h) => (
+        {visibleRows(byVolatility(holdings), expanded).map((h) => (
           <div className="risk-vol-row risk-table-row" role="row" key={h.symbol}>
             <span role="cell" className="risk-symbol">
               {h.symbol}
@@ -48,6 +52,7 @@ export default function VolatilityPanel({ section }) {
           </div>
         ))}
       </div>
+      <ShowAllRow total={holdings.length} expanded={expanded} onToggle={() => setExpanded(!expanded)} />
       <div className="risk-portfolio-row">
         <span className="risk-portfolio-name">Portfolio</span>
         <span className="risk-mono">{pct(portfolio.volatility)}</span>

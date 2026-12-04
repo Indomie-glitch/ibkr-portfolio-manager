@@ -6220,7 +6220,7 @@ button.ai-source:hover {
 
 .pipeline-button:focus-visible,
 .pipeline-company:focus-visible,
-.pipeline-more:focus-visible,
+.show-all-row:focus-visible,
 .pipeline-log:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--focus-ring);
@@ -6430,7 +6430,8 @@ button.ai-source:hover {
   font-family: inherit;
 }
 
-.pipeline-more {
+/* ShowAllRow.jsx: under a long list (Risk panels, the pipeline sheet's companies) */
+.show-all-row {
   align-self: flex-start;
   padding: 5px 6px;
   border: 0;

@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { concentrationWarning, pct } from '../../lib/riskFormat.js'
+import { byMoneyShare, visibleRows } from '../../lib/rows.js'
+import ShowAllRow from '../ShowAllRow.jsx'
 
 // A bar's width; tiny shares still show a sliver (Figma: 2 px)
 const width = (share) => `max(2px, ${Math.max(0, Math.min(1, share ?? 0)) * 100}%)`
@@ -7,6 +10,7 @@ const width = (share) => `max(2px, ${Math.max(0, Math.min(1, share ?? 0)) * 100}
 // the portfolio's swings (amber), the top 3, largest and effective holdings, and warnings.
 export default function ConcentrationPanel({ section }) {
   const { holdings, largest, warnings } = section
+  const [expanded, setExpanded] = useState(false)
   return (
     <>
       <div className="risk-table" role="table" aria-label="Share of money and of risk">
@@ -21,7 +25,7 @@ export default function ConcentrationPanel({ section }) {
             Risk
           </span>
         </div>
-        {holdings.map((h, i) => (
+        {visibleRows(byMoneyShare(holdings), expanded).map((h, i) => (
           <div className="risk-conc-row risk-conc-item" role="row" key={h.symbol}>
             <span role="cell" className="risk-mono-2 faint">
               {i + 1}
@@ -46,6 +50,7 @@ export default function ConcentrationPanel({ section }) {
           </div>
         ))}
       </div>
+      <ShowAllRow total={holdings.length} expanded={expanded} onToggle={() => setExpanded(!expanded)} />
       <div className="risk-legend">
         <span>
           <span className="risk-legend-key money" /> Share of money
