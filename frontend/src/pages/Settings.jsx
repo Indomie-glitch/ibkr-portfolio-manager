@@ -2,7 +2,7 @@
 // groups). It's shown in the Settings sheet (components/SettingsSheet.jsx), in the section order of the
 // Figma "Settings overlay": Account, AI summaries, Supply chain pipeline, IB Gateway, Trading, Appearance.
 import { useEffect, useState } from 'react'
-import { IN_APP, changeBorrowing, fetchBorrowing, fetchPipeline, savePipelineSettings } from '../lib/api.js'
+import { IN_APP, changeBorrowing, fetchBorrowing, fetchOrderLimit, fetchPipeline, savePipelineSettings } from '../lib/api.js'
 import { budgetText, parseBudget, settingsLine, usd } from '../lib/pipelineFormat.js'
 import { apiKeyStatus, clearApiKey, rememberApiKey, setApiKey } from '../desktop/appApiKey.js'
 import { APPEARANCES } from '../hooks/appearance.js'
@@ -11,6 +11,9 @@ import { gatewayStatus, installGateway } from '../desktop/appGateway.js'
 import { savedLogin, signOut } from '../desktop/appSession.js'
 import { getSettings, saveSettings } from '../desktop/appSettings.js'
 import { CAN_CONFIRM_OWNER, allowBorrowing, blockBorrowing, confirmOwner } from '../desktop/appBorrowing.js'
+import { setOrderLimit } from '../desktop/appOrderLimit.js'
+import { parseOrderLimit } from '../lib/orderTicket.js'
+import { formatMoney, prefixFor } from '../lib/format.js'
 import { AllowBorrowingSheet, BlockBorrowingSheet } from '../components/BorrowingSheets.jsx'
 import { CheckCircleIcon, ChevronsIcon } from '../components/icons.jsx'
 
@@ -442,6 +445,88 @@ function PipelineGroup({ onOpenPipeline }) {
   )
 }
 
+// "Order limit" (#363): the largest order allowed for this IBKR account, in its base currency. The
+// app saves it through Rust, which asks for Touch ID or the Mac password to raise it; in development
+// it's MAX_ORDER_VALUE in .env, so the row only shows it.
+function OrderLimitRow({ connected }) {
+  const [limit, setLimit] = useState(null)
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState(null)
+
+  useEffect(() => {
+    if (!connected) return
+    fetchOrderLimit()
+      .then((answer) => {
+        setLimit(answer)
+        setText(answer.value == null ? '' : String(answer.value))
+      })
+      .catch((err) => setNote({ error: true, text: err.message }))
+  }, [connected])
+
+  const money = (value) => (limit?.currency ? formatMoney(value, limit.currency, { decimals: 0 }) : value.toLocaleString('en-AU'))
+
+  async function save(event) {
+    event.preventDefault()
+    const { value, problem } = parseOrderLimit(text)
+    if (problem) {
+      setNote({ error: true, text: problem })
+      return
+    }
+    setBusy(true)
+    try {
+      const saved = await setOrderLimit(limit.account_id, value)
+      if (saved) {
+        setLimit({ ...limit, value })
+        setNote({ text: `Saved. Orders over ${money(value)} are refused.` })
+      } else {
+        setText(String(limit.value))
+        setNote({ text: `Not changed: macOS didn’t confirm it was you. The limit is still ${money(limit.value)}.` })
+      }
+    } catch (err) {
+      setNote({ error: true, text: String(err.message ?? err) })
+    }
+    setBusy(false)
+  }
+
+  if (!limit || !limit.change_here) {
+    const shown = limit?.value != null ? money(limit.value) : '—'
+    const why = !connected
+      ? 'Connect to IBKR to see it.'
+      : limit
+        ? 'Set MAX_ORDER_VALUE in .env to change it (development).'
+        : 'Loading…'
+    return (
+      <Row label="Order limit" note={note ?? { text: `The largest order allowed. ${why}` }}>
+        <span className="settings-value">{shown}</span>
+      </Row>
+    )
+  }
+  return (
+    <Row
+      label="Order limit"
+      note={note ?? { text: 'The largest order allowed, in your account’s currency. Raising it asks for Touch ID or your Mac password.' }}
+    >
+      <form className="settings-inline" onSubmit={save}>
+        {limit.currency && <span className="settings-value">{prefixFor(limit.currency)}</span>}
+        <input
+          className="settings-field order-limit"
+          inputMode="numeric"
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value)
+            setNote(null)
+          }}
+          aria-label={`Order limit${limit.currency ? ` in ${limit.currency}` : ''}`}
+        />
+        <button type="submit" className="settings-button primary" disabled={busy || limit.value == null}>
+          Save
+        </button>
+      </form>
+    </Row>
+  )
+}
+
 // "Block borrowing" (#289): on by default, per IBKR account. Off needs the warning sheet and then
 // Touch ID / the Mac password (app) or BORROW typed (browser); back on needs a short confirmation.
 function TradingGroup({ connected }) {
@@ -521,6 +606,7 @@ function TradingGroup({ connected }) {
           onChange={(next) => setting && setSheet(next ? 'block' : 'allow')}
         />
       </Row>
+      <OrderLimitRow connected={connected} />
       {sheet === 'allow' && <AllowBorrowingSheet onCancel={close} onConfirm={allow} busy={busy} error={error} />}
       {sheet === 'block' && <BlockBorrowingSheet onCancel={close} onConfirm={block} busy={busy} error={error} />}
     </Group>

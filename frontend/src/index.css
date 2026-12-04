@@ -2196,6 +2196,11 @@ button.ai-source:hover {
   width: 200px;
 }
 
+.settings-field.order-limit {
+  width: 96px;
+  font-variant-numeric: tabular-nums;
+}
+
 .settings-field.budget {
   width: 64px;
   font-variant-numeric: tabular-nums;
