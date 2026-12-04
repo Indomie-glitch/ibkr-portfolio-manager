@@ -2,9 +2,11 @@
 
 Trading is on for any connected account, paper or live; the toolbar badge shows which one. Every
 order is previewed (IBKR what-if) and placed with a single-use confirmation token, and the server
-checks whole shares, no short selling and MAX_ORDER_VALUE before sending it.
+checks whole shares, no short selling and the account's order limit (config.max_order_value)
+before sending it.
 """
 import config
+from summary_facts import money
 
 # Labels for the toolbar badge
 ACCOUNT_LABELS = {"paper": "Paper account", "live": "Live account", "unknown": "Account unknown"}
@@ -23,13 +25,20 @@ def status(accounts):
     """What the app shows and what the order endpoints check (the same function, so they can't disagree)."""
     kind = account_kind(accounts)
     reason = "Trading is unavailable until IB Gateway is connected." if kind == "unknown" else None
+    # The limit belongs to the account Gateway is logged in to (managedAccounts()[0])
+    account = next((a for a in accounts or [] if a), None)
+    limit = config.max_order_value(account)
+    if reason is None and limit is None:
+        reason = "The app is still loading your order limit. Try again in a moment."
 
     return {
         "account": kind,
         "account_label": ACCOUNT_LABELS[kind],
         "can_trade": reason is None,
         "reason": reason,
-        "max_order_value": config.max_order_value(),
+        "max_order_value": limit,
+        # Where the limit is changed, for the order ticket's message and the Settings row
+        "limit_setting": "Settings > Trading" if config.IN_APP else "MAX_ORDER_VALUE in .env",
     }
 
 
@@ -43,10 +52,11 @@ TIFS = ("DAY", "GTC")
 UNSET = 1.7976931348623157e308
 
 
-def check_order(order, price, fx_rate, held_quantity, trading_status):
+def check_order(order, price, fx_rate, held_quantity, trading_status, base=None):
     """Problems that stop an order, in plain words (empty when it may go ahead), and its estimated
     value. order: {action, quantity, order_type, limit_price}. price: the limit price, or the last
-    price for a market order (None if unknown). fx_rate: order currency -> base currency."""
+    price for a market order (None if unknown). fx_rate: order currency -> base currency. base: the
+    account's currency, for the message."""
     problems = []
     if not trading_status["can_trade"]:
         problems.append(trading_status["reason"])
@@ -72,10 +82,19 @@ def check_order(order, price, fx_rate, held_quantity, trading_status):
         problems.append("The order's value can't be worked out without a current price.")
     elif value_base is None:
         problems.append("The order's value can't be checked against the limit without an exchange rate.")
-    elif value_base > limit:
-        problems.append(f"The order is worth about {value_base:,.2f} in the account's currency, above the "
-                        f"{limit:,.0f} limit (MAX_ORDER_VALUE).")
+    elif limit is not None and value_base > limit:
+        # No limit yet means trading_status already refused it (the app is still starting)
+        where = trading_status.get("limit_setting", "MAX_ORDER_VALUE in .env")
+        problems.append(f"The order is worth about {_money(value_base, base)}, over your "
+                        f"{_money(limit, base, decimals=0)} order limit ({where}).")
     return problems, value, value_base
+
+
+def _money(value, base, decimals=2):
+    if base:
+        text = money(value, base)
+        return text[:-3] if decimals == 0 and text.endswith(".00") else text
+    return f"{value:,.{decimals}f} in the account's currency"
 
 
 def build_order(order):

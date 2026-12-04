@@ -7,6 +7,7 @@ from unittest import mock
 from ib_async import AccountValue, Contract
 
 import cache
+import config
 import fx
 from routers import positions as positions_api
 from routers import trading as orders_api
@@ -39,6 +40,10 @@ class FxTestCase(unittest.TestCase):
     def setUp(self):
         cache._entries.clear()
         cache._locks.clear()
+        # As in the app once it has sent its settings: no order limit saved, so the default (#363)
+        patcher = mock.patch.dict(config.SETTINGS, {"order_limit": {}})
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
 
 class RateTest(FxTestCase):
@@ -187,7 +192,7 @@ class SgdAccountTest(FxTestCase):
         with mock.patch.object(fx, "ib_rate", fake(8)):
             checked = self.checked()
         self.assertEqual(len(checked["problems"]), 1)
-        self.assertIn("above the", checked["problems"][0])
+        self.assertIn("over your S$10,000 order limit", checked["problems"][0])
 
     def test_no_rate_anywhere_still_gives_the_old_error(self):
         with mock.patch.object(fx, "ib_rate", fake(None)), mock.patch.object(fx, "yahoo_rate", fake(None)):

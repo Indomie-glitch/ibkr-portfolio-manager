@@ -164,13 +164,41 @@ MISSING_KEY_MESSAGE = ("Add your Anthropic API key in Settings to turn on AI sum
 
 # ---------- trading (Milestone 6) ----------
 
-def max_order_value():
-    """The largest order allowed, in the account's base currency (MAX_ORDER_VALUE, default 10,000)."""
-    try:
-        value = float(os.getenv("MAX_ORDER_VALUE", "10000"))
-    except ValueError:
-        return 10000.0
-    return value if value > 0 else 10000.0
+# The largest order allowed, in the account's base currency (#363)
+ORDER_LIMIT_DEFAULT = 10_000
+ORDER_LIMIT_MAX = 10_000_000
+
+
+def valid_order_limit(value):
+    """A whole number from 1 to ORDER_LIMIT_MAX as an int, else None. Text and true / false are
+    refused; 10000.0 counts as whole."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if isinstance(value, float) and not value.is_integer():
+        return None
+    return int(value) if 1 <= value <= ORDER_LIMIT_MAX else None
+
+
+def max_order_value(account_id=None):
+    """The order limit for this IBKR account. In the Mac app: the one saved in Settings
+    ({"set_setting": "order_limit", "value": {account: limit}} over stdin), else the default; None
+    until the app has sent the map, so orders wait rather than use the default in place of a lowered
+    limit. In development: MAX_ORDER_VALUE in .env (whole number, 1 to 10,000,000), else the default."""
+    if IN_APP:
+        limits = SETTINGS.get("order_limit")
+        if not isinstance(limits, dict):
+            return None
+        saved = limits.get(account_id) if account_id else None
+        if saved is not None and valid_order_limit(saved) is None:
+            print(f"Order limit for this account isn't a whole number from 1 to {ORDER_LIMIT_MAX:,}: default used")
+        return valid_order_limit(saved) or ORDER_LIMIT_DEFAULT
+    text = os.getenv("MAX_ORDER_VALUE", "").strip()
+    if not text:
+        return ORDER_LIMIT_DEFAULT
+    limit = valid_order_limit(int(text)) if text.isdigit() else None
+    if limit is None:
+        print(f"MAX_ORDER_VALUE must be a whole number from 1 to {ORDER_LIMIT_MAX:,}: default used")
+    return limit or ORDER_LIMIT_DEFAULT
 
 
 # ---------- risk analysis (Milestone 8) ----------

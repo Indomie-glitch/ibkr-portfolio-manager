@@ -261,6 +261,12 @@ export function fetchBorrowing() {
   return getJson('/trading/borrowing')
 }
 
+// The order limit (#363): { account_id, value, currency, default, max, change_here }. value is
+// null while the app is still sending its settings. Changed in the app only (desktop/appOrderLimit.js)
+export function fetchOrderLimit() {
+  return getJson('/trading/order-limit')
+}
+
 // Browser version only (the Mac app uses Touch ID, desktop/appBorrowing.js): { block, confirm? }
 export function changeBorrowing(change) {
   return postJson('/trading/borrowing', change)

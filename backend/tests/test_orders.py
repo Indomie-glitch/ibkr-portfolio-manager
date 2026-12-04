@@ -25,7 +25,14 @@ class CheckOrderTest(unittest.TestCase):
         # 70 × 100 USD = 7,000 USD = 10,500 AUD: over a 10,000 AUD limit
         problems, _, value_base = check_order(order(quantity=70), 100.0, 1.5, 0, OPEN)
         self.assertEqual(value_base, 10500.0)
-        self.assertTrue(any("above the 10,000 limit" in p for p in problems))
+        self.assertTrue(any("over your 10,000 in the account's currency order limit" in p for p in problems))
+
+    def test_limit_message_names_the_limit_and_where_to_change_it(self):
+        status = {**OPEN, "limit_setting": "Settings > Trading"}
+        problems, _, _ = check_order(order(quantity=70), 100.0, 1.5, 0, status, base="AUD")
+        self.assertEqual(problems, ["The order is worth about A$10,500.00, over your A$10,000 order limit (Settings > Trading)."])
+        # Exactly at the limit is allowed
+        self.assertEqual(check_order(order(quantity=100), 100.0, 1.0, 0, status, base="AUD")[0], [])
 
     def test_whole_shares_and_limit_price(self):
         problems, _, _ = check_order(order(quantity=1.5, limit_price=None), None, 1, 0, OPEN)

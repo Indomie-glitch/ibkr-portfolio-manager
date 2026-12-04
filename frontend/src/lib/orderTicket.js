@@ -31,6 +31,22 @@ export function parseMoney(text, what = 'amount') {
   return value > 0 ? { value, problem: null } : { value: null, problem: `The ${what} must be more than zero.` }
 }
 
+// The order limit (#363): the same bounds as the backend (config.ORDER_LIMIT_MAX) and the app's
+// set_order_limit command (src-tauri/src/order_limit.rs), which check it again
+export const ORDER_LIMIT_MAX = 10_000_000
+
+// Order limit text -> { value, problem }: a whole number from 1 to ORDER_LIMIT_MAX, digits only
+// (commas and spaces as thousands separators are ignored; no "1e4", "-5" or decimals)
+export function parseOrderLimit(text) {
+  const raw = String(text ?? '').trim().replace(/[,\s]/g, '')
+  const range = `Enter a whole number from 1 to ${ORDER_LIMIT_MAX.toLocaleString('en-AU')}.`
+  if (raw === '') return { value: null, problem: 'Enter the largest order you want to allow.' }
+  if (/^\d*\.\d*$/.test(raw) && raw !== '.') return { value: null, problem: 'Whole numbers only.' }
+  if (!WHOLE.test(raw)) return { value: null, problem: range }
+  const value = Number(raw)
+  return value >= 1 && value <= ORDER_LIMIT_MAX ? { value, problem: null } : { value: null, problem: range }
+}
+
 // The price an amount is divided by: the limit price, or for a market order the latest price
 export function amountPrice(last, form) {
   const price = form.orderType === 'LMT' ? parseMoney(form.limitPrice).value : last
