@@ -108,6 +108,60 @@ def pairs(matrix):
     return [(i, j, float(matrix[i][j])) for i in range(n) for j in range(i + 1, n)]
 
 
+# ---------- Groups of holdings that move together (#357) ----------
+
+GROUP_MIN = 0.5  # a group's members correlate at least this much with each other, on average
+
+
+def cluster(corr):
+    """Average linkage clustering on the distance 1 − correlation (#357). Start with every holding on
+    its own; repeatedly join the two clusters whose members are closest on average (ties: the pair
+    with the lowest holding numbers). Returns (order, merges): order lists the holdings so each
+    cluster's members sit next to each other, the earlier cluster's first; merges lists every joined
+    cluster as (members, distance) in the order they were joined."""
+    corr = np.asarray(corr, dtype=float)
+    n = len(corr)
+    distance = 1.0 - corr
+    clusters = [[i] for i in range(n)]
+    merges = []
+    while len(clusters) > 1:
+        best = None
+        for x in range(len(clusters)):
+            for y in range(x + 1, len(clusters)):
+                d = float(distance[np.ix_(clusters[x], clusters[y])].mean())
+                if best is None or d < best[0] - 1e-12:
+                    best = (d, x, y)
+        d, x, y = best
+        # Keep the cluster that holds the lower-numbered holding first, so the order is stable
+        first, second = sorted((clusters[x], clusters[y]), key=min)
+        joined = first + second
+        merges.append((joined, d))
+        clusters = [c for k, c in enumerate(clusters) if k not in (x, y)] + [joined]
+        clusters.sort(key=min)
+    return (clusters[0] if clusters else []), merges
+
+
+def average_correlation(corr, members):
+    """Mean correlation over every pair of the members (None for fewer than two)."""
+    if len(members) < 2:
+        return None
+    sub = np.asarray(corr, dtype=float)[np.ix_(members, members)]
+    k = len(members)
+    return float((sub.sum() - np.trace(sub)) / (k * (k - 1)))
+
+
+def correlation_groups(corr, minimum=GROUP_MIN):
+    """The groups that move as one: clusters (from cluster()) of two or more holdings whose average
+    pairwise correlation is at least `minimum`, keeping only the largest such clusters (a group is
+    never inside another). Largest first, then the most closely related. [(members, average)]"""
+    _, merges = cluster(corr)
+    good = [(sorted(members), average_correlation(corr, members)) for members, _ in merges]
+    good = [(m, avg) for m, avg in good if avg is not None and avg >= minimum]
+    groups = [(m, avg) for m, avg in good
+              if not any(set(m) < set(other) for other, _ in good)]
+    return sorted(groups, key=lambda g: (-len(g[0]), -g[1], g[0]))
+
+
 # ---------- Volatility, beta and max drawdown (#102) ----------
 
 def annual_volatility(returns):

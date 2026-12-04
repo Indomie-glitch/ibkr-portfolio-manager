@@ -85,5 +85,86 @@ class CorrelationSectionTests(unittest.TestCase):
         self.assertIsNone(section["average"])
 
 
+# Five holdings in a mixed order: banks B1 (0) and B2 (2) correlate 0.8, miners M1 (1) and M2 (3)
+# 0.6, banks with miners 0.1, and X (4) 0 with everything. Distances (1 − correlation):
+# B1–B2 0.2, M1–M2 0.4, bank–miner 0.9, X 1.0.
+#  1. join B1 and B2 (0.2)   2. join M1 and M2 (0.4)
+#  3. banks with miners: average of four 0.9s = 0.9 (vs X: 1.0)   4. add X (1.0)
+# Order: B1, B2, M1, M2, X. Groups: banks (0.8) and miners (0.6); all four together average
+# (0.8 + 0.6 + 4 × 0.1) / 6 = 0.3, under 0.5, so they're two groups.
+FIVE = np.array([
+    [1.0, 0.1, 0.8, 0.1, 0.0],
+    [0.1, 1.0, 0.1, 0.6, 0.0],
+    [0.8, 0.1, 1.0, 0.1, 0.0],
+    [0.1, 0.6, 0.1, 1.0, 0.0],
+    [0.0, 0.0, 0.0, 0.0, 1.0],
+])
+
+
+class ClusterTests(unittest.TestCase):
+    def test_order_puts_groups_together(self):
+        order, merges = risk.cluster(FIVE)
+        self.assertEqual(order, [0, 2, 1, 3, 4])
+        self.assertEqual([m for m, _ in merges], [[0, 2], [1, 3], [0, 2, 1, 3], [0, 2, 1, 3, 4]])
+        np.testing.assert_allclose([d for _, d in merges], [0.2, 0.4, 0.9, 1.0])
+
+    def test_groups(self):
+        groups = risk.correlation_groups(FIVE)
+        self.assertEqual([m for m, _ in groups], [[0, 2], [1, 3]])
+        np.testing.assert_allclose([avg for _, avg in groups], [0.8, 0.6])
+        # Raising the bar to 0.7 leaves only the banks
+        self.assertEqual([m for m, _ in risk.correlation_groups(FIVE, minimum=0.7)], [[0, 2]])
+
+    def test_the_largest_group_is_kept_not_the_pairs_inside_it(self):
+        # A–B 0.9, A–C and B–C 0.6: A and B join first, then C; all three average 0.7
+        corr = np.array([[1, 0.9, 0.6], [0.9, 1, 0.6], [0.6, 0.6, 1]])
+        groups = risk.correlation_groups(corr)
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0][0], [0, 1, 2])
+        self.assertAlmostEqual(groups[0][1], 0.7)
+
+    def test_nothing_moves_together(self):
+        self.assertEqual(risk.correlation_groups(np.eye(3)), [])
+        self.assertEqual(risk.cluster(np.eye(3))[0], [0, 1, 2])
+        self.assertEqual(risk.cluster(np.eye(1))[0], [0])
+
+    def test_average_correlation(self):
+        self.assertAlmostEqual(risk.average_correlation(FIVE, [0, 1, 2, 3]), 0.3)
+        self.assertIsNone(risk.average_correlation(FIVE, [4]))
+
+
+class SectorsLabelTests(unittest.TestCase):
+    def label(self, *sectors):
+        return risk_sections.sectors_label([{"sector": s} for s in sectors])
+
+    def test_labels(self):
+        self.assertEqual(self.label("Financial Services", "Financial Services", "Basic Materials"), "Financials")
+        self.assertEqual(self.label("Financial Services", "Basic Materials"), "Financials and Materials")
+        self.assertEqual(self.label("Basic Materials", "Energy", "Energy", "Technology"), "Energy and Materials")
+        # Unknown sectors count against a majority but are never named
+        self.assertEqual(self.label("Energy", None, None), "Energy")
+        self.assertEqual(self.label("Energy", "Energy", None, None), "Energy")
+        self.assertIsNone(self.label(None, None))
+
+
+class ClusteredSectionTests(unittest.TestCase):
+    def test_section_orders_and_names_groups(self):
+        # Three day patterns that don't move together at all (each pair's products add to 0):
+        # banks follow one, miners another, X the third, so banks correlate 1 with each other,
+        # miners 1, and everything else 0
+        banks, miners, other = [0.01, 0.01, -0.01, -0.01], [0.01, -0.01, 0.01, -0.01], [0.01, -0.01, -0.01, 0.01]
+        double = [2 * v for v in miners]
+        data = inputs([banks, miners, banks, double, other], ["B1", "M1", "B2", "M2", "X"])
+        data.holdings = [{**h, "sector": s} for h, s in zip(
+            data.holdings, ["Financial Services", "Basic Materials", "Financial Services", "Basic Materials", None])]
+        data.weights = np.array([0.1, 0.4, 0.2, 0.25, 0.05])
+        section = risk_sections.correlation_section(data)
+        self.assertEqual(section["by_weight"], ["M1", "M2", "B2", "B1", "X"])
+        self.assertEqual(section["order"], ["B1", "B2", "M1", "M2", "X"])
+        self.assertEqual(section["groups"], [
+            {"name": "Financials", "symbols": ["B1", "B2"], "average": 1.0},
+            {"name": "Materials", "symbols": ["M1", "M2"], "average": 1.0},
+        ])
+
 if __name__ == "__main__":
     unittest.main()

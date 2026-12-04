@@ -4873,6 +4873,28 @@ button.ai-source:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* All view (#357): every holding, colour only, square cells close together */
+.risk-heatmap.dense {
+  gap: 1px;
+}
+
+.risk-heatmap.dense .risk-heatmap-label {
+  font-size: 9px;
+}
+
+.risk-heatmap.dense .risk-heatmap-cell {
+  height: auto;
+  aspect-ratio: 1;
+  border-width: 1px;
+  border-radius: 1px;
+}
+
+.risk-groups-line {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 11.5px;
+}
+
 .risk-heatmap-cell.self {
   background: var(--risk-key);
   color: var(--risk-faint);
