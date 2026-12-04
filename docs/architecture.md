@@ -244,6 +244,7 @@ flowchart TB
     App --> Watchlist["pages/Watchlist.jsx<br/>one watchlist: its stocks,<br/>add from search, empty state"]
     App --> Risk["pages/Risk.jsx<br/>command bar, headline tiles,<br/>12 panels, data notes"]
     Risk --> RiskTile["risk/RiskTile.jsx"] & RiskPanel["risk/RiskPanel.jsx<br/>frame: RSK tag, title, ⓘ;<br/>loads its own section"]
+    Risk & PipelineSheet --> ShowAllRow["ShowAllRow.jsx + lib/rows.js<br/>first rows, then Show all N;<br/>sort orders"]
     RiskTile & RiskPanel --> InfoButton["risk/InfoButton.jsx<br/>ⓘ + explainer popover"]
     App --> ConPage["pages/ConnectionsPage.jsx<br/>full map, inspector, list<br/>(from 'Open full map')"]
     ConPage --> detail
