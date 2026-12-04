@@ -223,6 +223,38 @@ correlation near 0 move the same way on about half the days.
 - **Average correlation**: the mean over every pair (each pair counted once). Lower means the holdings
   offset each other more, which steadies the portfolio.
 
+### Groups that move as one (clustering)
+
+With many holdings the grid is too big to read pair by pair, so the panel shows the 10 largest
+holdings by money, and an **All** view where the rows and columns are put in an order that keeps
+holdings that move together next to each other. Groups then show as amber blocks along the diagonal.
+
+The order comes from **average linkage clustering** on the distance $d_{ij} = 1 - \rho_{ij}$ (0 for
+two holdings that always move together, 1 for unrelated ones, 2 for exact opposites):
+
+1. Start with every holding as its own cluster.
+2. The distance between two clusters is the **average** of the distances between their members:
+   $$D(A, B) = \frac{1}{|A|\,|B|} \sum_{i \in A} \sum_{j \in B} d_{ij}$$
+3. Join the two closest clusters (on a tie, the ones holding the lowest-numbered holdings) and
+   repeat until one cluster is left.
+4. Reading the members of the last cluster in the order they were joined gives the order of the
+   grid: each cluster's members sit side by side.
+
+A **group** is a cluster of two or more holdings whose average pairwise correlation is **0.5 or
+more**, keeping only the largest such clusters (a group is never inside another). The line above
+the grid names each group from its members' sectors: the sector more than half of them are in
+("Financials"), else the two most common ("Financials and Materials").
+
+**Example.** Two banks B1, B2 correlate 0.8, two miners M1, M2 correlate 0.6, banks with miners 0.1,
+and a fifth holding X 0 with everything. Distances: B1–B2 0.2, M1–M2 0.4, bank–miner 0.9, X 1.0.
+The banks join first (0.2), then the miners (0.4), then banks with miners (average of four 0.9s =
+0.9, closer than X's 1.0), then X. Order: B1, B2, M1, M2, X. The banks (0.8) and miners (0.6) are
+groups; all four together average (0.8 + 0.6 + 4 × 0.1) ÷ 6 = 0.3, under 0.5, so they stay two
+groups: "2 Financials holdings move as one (avg +0.80) · 2 Materials holdings move as one (avg +0.60)".
+
+A group that moves as one behaves like a single, larger holding, which is why it matters for
+diversification.
+
 ### Why ASX and US holdings look less related than they are
 
 The ASX closes at 4 pm Sydney time, before the US market opens. News that moves both markets on a US
