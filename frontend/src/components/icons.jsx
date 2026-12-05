@@ -339,6 +339,21 @@ export function MenuCheckIcon({ size = 14 }) {
 }
 
 // Sidebar: Risk (Figma icon/risk, Risk / V5A)
+// Two arrows passing each other: the Exchange page (#332)
+export function ExchangeIcon({ size = 16 }) {
+  return (
+    <Icon size={size} viewBox="0 0 16 16">
+      <path
+        d="M2.5 5.5H12.5M12.5 5.5L10 3M12.5 5.5L10 8M13.5 10.5H3.5M3.5 10.5L6 8M3.5 10.5L6 13"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  )
+}
+
 export function RiskIcon({ size = 16 }) {
   return (
     <Icon size={size} viewBox="0 0 16 16">
