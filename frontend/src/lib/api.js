@@ -146,6 +146,22 @@ export function fetchHistory(conId, range) {
   return getJson(`/history/${conId}?range=${encodeURIComponent(range)}`, { timeoutMs: SLOW_TIMEOUT_MS })
 }
 
+// The Exchange page (#332): cash per currency and each currency's rate against the base currency
+export function fetchExchangeRates() {
+  return getJson('/exchange/rates')
+}
+
+// The IDEALPRO pair for one conversion: contract, rate, cash and fee terms (lib/exchange.js)
+export function fetchExchangePair(from, to) {
+  return getJson(`/exchange/pair?from_currency=${encodeURIComponent(from)}&to_currency=${encodeURIComponent(to)}`)
+}
+
+// Rate history of currency in quote (quote per 1 currency)
+export function fetchExchangeHistory(currency, quote, range) {
+  const query = `quote=${encodeURIComponent(quote)}&range=${encodeURIComponent(range)}`
+  return getJson(`/exchange/history/${encodeURIComponent(currency)}?${query}`, { timeoutMs: SLOW_TIMEOUT_MS })
+}
+
 // A holding's purchase lots from the Flex report, with 12-month CGT dates (backend/lots.py)
 export function fetchLots(conId) {
   return getJson(`/lots/${conId}`)
