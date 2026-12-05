@@ -35,10 +35,28 @@ only thing that keeps this test on paper money is logging in to the paper accoun
 | 8b | With no USD cash (e.g. an AUD or SGD paper account), **Buy** a US stock | Ticket says how many USD the order would borrow and to convert first; Review Order disabled |
 | 8c | Settings → Trading → turn **Block borrowing** off → **Cancel**, then again → **Allow borrowing** → cancel Touch ID | Switch stays on (green) both times |
 | 8d | Turn it off and confirm with Touch ID or your Mac password (browser: type BORROW) → repeat 8b | Switch is red; the ticket and review sheet show the borrow warning but the order can be placed. Turn it back on afterwards |
+| 8i | Repeat 8b (Block borrowing on, AUD cash but no USD) | Under the problem: **Convert AUD to USD**. Click it: the ticket closes, Exchange opens on USD with the Convert sheet set to AUD → USD and the shortfall as the USD to receive (rounded up to whole AUD) |
 | 9 | Open the ticket, wait over 2 minutes on the review sheet, then Place | Error: the confirmation expired; Edit → Review again works |
 | 10 | Double-click **Place Buy Order** | Only one order is placed |
 | 11 | Repeat 1–2 in the **Mac app** | Same results (its Gateway now allows API orders) |
 | 12 | Quit IB Gateway | Buy/Sell/Modify/Cancel are disabled with "Trading is unavailable until IB Gateway is connected" |
+
+## Currency conversion (Exchange, #332)
+
+IDEALPRO trades from Sunday 5:15 pm to Friday 5:00 pm New York time. At the weekend the rate is the last close and a conversion stays Working until the market opens. Use small amounts: under about US$25,000 IBKR fills away from IDEALPRO, which is expected.
+
+| # | Do this | Expect |
+|---|---|---|
+| X1 | Sidebar → **Exchange** | Your cash per currency (with its value in your base currency), then USD, AUD, SGD, HKD, CNH, GBP, EUR, JPY, CAD, CHF, NZD with a rate and day change; the first currency's chart and What you hold |
+| X2 | Choose a currency → chart ranges 1D to 1Y | The chart loads for each range; the hover shows the rate with 4 decimals (2 for yen) |
+| X3 | **Convert** → AUD → USD, 100 AUD to convert | Rate line "1 AUD = … USD", you receive (est.), commission (est.) and both balances before → after; after the preview, Review Conversion is enabled |
+| X4 | Switch to **USD to receive**, type 50 | You convert works out the AUD (whole AUD on AUD.USD, rounded down); Swap turns it round |
+| X5 | **Review Conversion** → **Convert** | Review shows the rate, commission, both balances after and the account. Result goes to "Currency converted" (or "Conversion placed" outside IDEALPRO hours); Orders shows "AUD → USD", "Convert AUD to USD", the amount with its currency and the rate |
+| X6 | Convert more AUD than you hold (Block borrowing **on**, then **off**) | Both times: "… would borrow from IBKR, and conversions never borrow. Lower the amount."; Review Conversion disabled |
+| X7 | **Use the most** | The amount fits after the fee (and 0.5% rate allowance when buying the pair's first currency); the preview has no problems |
+| X8 | Convert an amount worth more than the order limit | "The conversion is worth about …, over your … order limit"; disabled |
+| X9 | With a conversion Working (weekend), Orders → **Modify** / **Cancel** | Modify is disabled (cancel and convert again); Cancel moves it to Cancelled |
+| X10 | With that conversion still open, convert the rest of the same currency | Refused: the open conversion's amount is taken off the cash first |
 
 ## After the run
 
