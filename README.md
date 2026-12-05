@@ -344,6 +344,10 @@ cd frontend/src-tauri && cargo test
 | `POST /orders/{order_id}/modify` | Changes an open order's quantity, limit price, order type or time in force (Day / GTC); needs a `confirmation_token` from a preview of the changed order. If IBKR can't make the change in place (e.g. market to limit), the order is cancelled and placed again, and the response's `replaced` says so |
 | `GET /orders` | Open orders (from every client), and today's filled and cancelled orders, for the Orders page |
 | `GET /orders/stream` | Server-Sent Events: every known order at the start (`orders`), then each status change or fill (`order`) |
+| **Currency exchange** | Conversions are orders on an IDEALPRO currency pair: `POST /orders/preview` and `POST /orders` take the pair's `con_id` (from `GET /exchange/pair`), with the same checks, preview, token and order limit as a stock order, and they show on the Orders page. A conversion never borrows |
+| `GET /exchange/rates` | The cash held per currency (with its value in the base currency), and each currency on offer (USD, AUD, SGD, HKD, CNH, GBP, EUR, JPY, CAD, CHF, NZD) against the base currency with the day's change (IB MIDPOINT rates) |
+| `GET /exchange/pair?from_currency=AUD&to_currency=USD` | The IDEALPRO pair for a conversion (IBKR lists each pair one way round: the order buys or sells its first currency), the live rate, the cash in both currencies and what open orders will take from it, and IBKR's fee terms |
+| `GET /exchange/history/{currency}?quote=AUD&range=1M` | Rate history of one currency in another (`1D`, `1W`, `1M`, `3M`, `1Y`) from IB's MIDPOINT bars, cached 60 s |
 
 **Note on market data:** if your live IBKR account is logged in somewhere else (TWS, the mobile app or the web portal), IB blocks quotes on the paper account (error 10197). The app then works out day change from IB's daily price history instead.
 
@@ -379,6 +383,11 @@ in both the browser version and the Mac app. Orders on a live account use real m
   zero. Sells are never blocked. Open buy orders (from this app, TWS or the phone) are counted: what they
   will use when they fill is taken off the cash first, so two buys that each fit your cash but
   together would borrow are blocked.
+* **Currency conversions never borrow.** A conversion on IBKR's IDEALPRO market can take at most
+  the cash you hold in the currency you convert from (after open orders, a fee allowance and, for
+  market orders whose cost moves with the rate, 0.5% for rate changes), whatever Block borrowing
+  says. It is otherwise checked like a stock order: preview, confirmation token, and the order limit
+  in your base currency.
 * **Regular trading hours only.** Orders never trade before the open or after the close.
 * **You choose how long an order lasts.** **Day** orders end at today's close if they haven't
   filled. **Good till cancelled** orders stay open on later days until they fill or you cancel them,
