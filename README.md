@@ -364,8 +364,9 @@ cd frontend/src-tauri && cargo test
 Trading is **on** whenever the app is connected to IB Gateway, for a **paper or live** account,
 in both the browser version and the Mac app. Orders on a live account use real money.
 
-* **Know which account you're on.** The toolbar always shows a badge: **Paper account** (blue) or
-  **Live account** (red). IBKR paper account IDs start with D.
+* **Know which account you're on.** The order ticket, the review and change order sheets and the Convert sheet
+  each show **Paper** (blue) or **Live** (red) in their header, and the account card in the sidebar says
+  "Live · Connected" or "Paper · Connected". IBKR paper account IDs start with D.
 * **Review before sending.** Every order is previewed with IBKR's what-if check first (cost,
   commission, margin), then shown on a confirmation sheet. Placing it needs a single-use
   confirmation token from that preview, valid for 2 minutes and only for exactly that order, so a

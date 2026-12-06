@@ -5,6 +5,7 @@ mod glass;
 mod keystore;
 mod session;
 mod settings;
+mod traffic_lights;
 mod updater;
 
 use std::io::{Read, Write};
@@ -483,6 +484,9 @@ fn open_main_window(app: &AppHandle, connection: Option<&Connection>) -> tauri::
     let window = window.build()?;
     let material = glass::apply(&window);
     *app.state::<glass::Material>().0.lock().unwrap() = material;
+    if connection.is_some() {
+        traffic_lights::inset(&window);
+    }
     Ok(())
 }
 

@@ -385,7 +385,6 @@ function App() {
                 setLoading(true)
                 load()
               }}
-              trading={connected ? trading : null}
               listKey={listKey}
               back={
                 page === 'connections' && connectionsStock

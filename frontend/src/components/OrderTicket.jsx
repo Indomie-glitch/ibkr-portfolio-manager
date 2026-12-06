@@ -211,7 +211,7 @@ function OrderTicket({ stock, side, existing = null, trading, account, onClose, 
                     : amountShares === 0
                       ? `Less than one share at ${formatMoney(unitPrice, c)}.`
                       : `= ${amountShares} ${amountShares === 1 ? 'share' : 'shares'} at ${formatMoney(unitPrice, c)} ${
-                          form.orderType === 'MKT' ? '(latest price; the final cost can differ)' : '(limit price)'
+                          form.orderType === 'MKT' ? '(latest price, delayed; the final cost can differ)' : '(limit price)'
                         }`}
               </p>
             )}
