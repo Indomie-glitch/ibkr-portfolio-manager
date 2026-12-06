@@ -31,7 +31,7 @@ Interactive Brokers is a powerful broker, but its native interface is dense and 
 |---|---|
 | ![Connections page, light mode](docs/screenshots/connections-page-light.png) | ![Connections page, dark mode](docs/screenshots/connections-page-dark.png) |
 
-*Paper trading account; prices delayed about 15 minutes. These screenshots predate Markets, watchlists, trading and the AI summaries.*
+*Paper trading account. These screenshots predate Markets, watchlists, trading and the AI summaries.*
 
 ## Features
 
@@ -290,7 +290,7 @@ cd frontend/src-tauri && cargo test
 | `GET /health` | Whether the backend is connected to IB Gateway (and if not, why), and whether IBKR still answers while connected (it stops when the account logs in somewhere else) |
 | `GET /account` | Net liquidation, cash, positions value, buying power, unrealised P&L, FX rates (IB's ledger, plus IB forex or Yahoo for currencies the account holds no cash in), cash per currency and any negative balances (money owed to IBKR) |
 | `GET /positions` | Each holding with price, market value, unrealised P&L and company name |
-| `GET /quotes` | Last price and day change per holding (delayed) |
+| `GET /quotes` | Last price and day change per holding |
 | `GET /history/{con_id}?range=1M` | Price history for the chart (`1D`, `1W`, `1M`, `3M`, `1Y`, `All`) |
 | **Markets** | |
 | `GET /search?q=` | ASX and US stocks matching a symbol or company name (IB symbol search, cached 10 min), marked if owned |

@@ -2350,12 +2350,12 @@ button.ai-source:hover {
   display: none;
 }
 
-/* Dashboard: room for the traffic lights (centred 22px from the window's top, see traffic_lights.rs) at
+/* Dashboard: room for the traffic lights (centred about 23.5px from the window's top, see traffic_lights.rs) at
    the top of the sidebar, which can be dragged */
 .in-app .sidebar-drag {
   display: block;
   flex-shrink: 0;
-  height: 30px;
+  height: 38px;
 }
 
 /* ---------- Mac app setup screens (Figma "Desktop app (M7)") ---------- */
@@ -7285,22 +7285,4 @@ button.ai-source:hover {
 
 .glass-circle.loading svg {
   animation: spin 0.9s linear infinite;
-}
-
-
-/* "Delayed" next to the price (the toolbar badge it replaces is gone, #377) */
-.detail-price-line {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.delayed-tag {
-  padding: 2px 8px;
-  border-radius: 999px;
-  corner-shape: round;
-  background: var(--warning-bg);
-  color: var(--warning-text);
-  font-size: 11px;
-  font-weight: 500;
 }

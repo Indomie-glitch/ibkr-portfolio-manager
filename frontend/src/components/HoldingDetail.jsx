@@ -130,12 +130,7 @@ function HoldingDetail({ holding, refreshKey, trading, onTrade }) {
 
       <div className="price-row">
         <div>
-          <div className="detail-price-line">
-            <p className="detail-price num">{formatMoney(price, c)}</p>
-            <span className="delayed-tag" title="IB prices are delayed about 15 minutes without a market data subscription">
-              Delayed
-            </span>
-          </div>
+          <p className="detail-price num">{formatMoney(price, c)}</p>
           <p className={`detail-change num ${trendClass(move?.change)}`}>
             {move
               ? `${formatMoney(move.change, c, { signed: true })} (${formatPercent(move.pct)}) ${move.words}`
@@ -202,7 +197,7 @@ function HoldingDetail({ holding, refreshKey, trading, onTrade }) {
         )}
       </section>
 
-      <DisclosureSection id="keyStats" title="Key statistics" note="Delayed 15 min">
+      <DisclosureSection id="keyStats" title="Key statistics">
         <KeyStats holding={holding} />
       </DisclosureSection>
 

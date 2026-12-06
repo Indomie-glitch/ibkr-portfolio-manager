@@ -7,9 +7,11 @@
 
 use tauri::{WebviewWindow, WindowEvent};
 
-/// Where the close button's top-left corner goes, from the window's top-left corner (points)
-const X: f64 = 20.0;
-const Y: f64 = 22.0;
+/// Where the close button goes, from the window's top-left corner (points). Tuned so its centre ends up
+/// about 22 pt from the left edge and 23.5 pt from the top, as in Apple's Stocks (measured in screenshots:
+/// x 20 / y 22 gave about 24 / 19)
+const X: f64 = 18.0;
+const Y: f64 = 26.5;
 
 pub fn inset(window: &WebviewWindow) {
     apply(window);
