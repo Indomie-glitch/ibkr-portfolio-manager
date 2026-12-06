@@ -1,6 +1,7 @@
 mod borrowing;
 mod order_limit;
 mod gateway;
+mod glass;
 mod keystore;
 mod session;
 mod settings;
@@ -447,7 +448,9 @@ fn open_main_window(app: &AppHandle, connection: Option<&Connection>) -> tauri::
         .center()
         // The app takes no file drops; Tauri's own drop handling would get in the way of the page's
         // drag and drop (dragging stocks onto watchlists, #88)
-        .disable_drag_drop_handler();
+        .disable_drag_drop_handler()
+        // See-through, so the native material (glass.rs) shows behind the sidebar and toolbar
+        .transparent(true);
     // Links to websites (news, company sites, citations, the Flex guide) open in the default browser:
     // a link that asks for a new window (target="_blank") or would take the app's page away (#202)
     let for_new_window = app.clone();
@@ -479,6 +482,8 @@ fn open_main_window(app: &AppHandle, connection: Option<&Connection>) -> tauri::
         ));
     }
     let window = window.build()?;
+    let material = glass::apply(&window);
+    *app.state::<glass::Material>().0.lock().unwrap() = material;
     if connection.is_some() {
         traffic_lights::inset(&window);
     }
@@ -613,6 +618,7 @@ pub fn run() {
                 None => (Backend { child: Mutex::new(None), stdin: Mutex::new(None), api_key_set: Default::default(), api_key: Default::default() }, None),
             };
             app.manage(backend);
+            app.manage(glass::Material(Mutex::new("none")));
             app.manage(GatewaySetup(Mutex::new(gateway::Progress::default())));
             app.manage::<SharedSession>(Arc::new(session::Session::default()));
             restore_api_key(app.handle());
@@ -626,6 +632,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            glass::window_material,
             api_key_status,
             set_api_key,
             remember_api_key,

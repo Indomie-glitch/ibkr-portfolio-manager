@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { useListCollapsed, toggleList } from '../hooks/useResizableWidth.js'
 import { RefreshIcon, SidebarIcon } from './icons.jsx'
 
@@ -29,8 +30,18 @@ function ListToggle({ listKey }) {
 
 // The theme is set in Settings → Appearance only (as in Figma, the toolbar has no theme control)
 function Toolbar({ title, subtitle, loading, onRefresh, trading, listKey, back }) {
+  // The toolbar floats over the page (content scrolls under its glass); pages leave this much room at the top
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    const set = () => document.documentElement.style.setProperty('--toolbar-h', `${el.offsetHeight}px`)
+    set()
+    const watch = new ResizeObserver(set)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
   return (
-    <header className="toolbar" data-tauri-drag-region>
+    <header ref={ref} className="toolbar" data-tauri-drag-region>
       {listKey && <ListToggle listKey={listKey} />}
       {back && (
         <button type="button" className="toolbar-back" onClick={back.onClick} aria-label={`Back to ${back.label}`}>

@@ -69,7 +69,7 @@ The separate programs running on your Mac, and how they connect. There are two w
 flowchart TB
     subgraph bundle["Portfolio Manager.app"]
         direction TB
-        shell["Tauri shell (Rust)<br/>src-tauri/src/<br/>window, menus, sign in,<br/>settings, updates,<br/>remembered API key (encrypted),<br/>Touch ID for borrowing<br/>and raising the order limit,<br/>links to the browser"]
+        shell["Tauri shell (Rust)<br/>src-tauri/src/<br/>window, menus, sign in,<br/>settings, updates,<br/>remembered API key (encrypted),<br/>Touch ID for borrowing<br/>and raising the order limit,<br/>links to the browser,<br/>native window material<br/>(Liquid Glass / vibrancy)"]
         ui["React frontend<br/>frontend/src/<br/>everything you see"]
         be["Python backend<br/>backend/ (packed by PyInstaller)<br/>FastAPI on a random free port"]
         ibc["IBC + StdinLauncher (Java)<br/>starts Gateway and types<br/>the login for you"]
@@ -286,7 +286,7 @@ flowchart TB
     end
 
     subgraph desktop["desktop/ (Mac app only)"]
-        tauri["appSession, appGateway,<br/>appApiKey, appSettings,<br/>appUpdater, appWindow,<br/>appLinks"]
+        tauri["appSession, appGateway,<br/>appApiKey, appSettings,<br/>appUpdater, appWindow,<br/>appLinks, appMaterial"]
     end
 
     App & Markets & Exchange & Convert & Watchlist & Orders & HoldingDetail & Ticket & Confirm & Settings --> api
