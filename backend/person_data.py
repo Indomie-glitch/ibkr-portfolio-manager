@@ -1,7 +1,8 @@
 """What's public about the people we already have (#280): executives (#112) and directors (#113).
 
 For each person: their Wikidata item and English Wikipedia article, and from them a short summary,
-a photo with its licence, birth year, education, positions held and other boards. No UI uses it yet.
+a photo with its licence, birth year, education, positions held and other boards. Shown on the person page
+(#281, person_profile.py).
 
 Matching is careful, because a wrong match is worse than none. A person is matched in one of two ways
 and the way is stored with every result (method, detail):
@@ -437,7 +438,7 @@ async def collect_executives(companies, report=print):
             continue
         with _connect() as conn:
             conn.execute("INSERT OR REPLACE INTO executives (market, symbol, company, people, fetched_at) VALUES (?, ?, ?, ?, ?)",
-                         (c["market"], c["symbol"], c["name"], json.dumps([{"name": e["name"], "year_born": e["year_born"]} for e in execs]), _now()))
+                         (c["market"], c["symbol"], c["name"], json.dumps([{"name": e["name"], "title": e.get("title"), "year_born": e["year_born"]} for e in execs]), _now()))
         if n % 25 == 0:
             report(n, len(companies), c, None)
         await asyncio.sleep(YAHOO_PAUSE_S)
@@ -448,7 +449,7 @@ def record_executives(market, symbol, company, executives):
     """Called when the app fetched a company's executives (GET /executives): keeps them for the weekly check."""
     with _connect() as conn:
         conn.execute("INSERT OR REPLACE INTO executives (market, symbol, company, people, fetched_at) VALUES (?, ?, ?, ?, ?)",
-                     (market, symbol, company, json.dumps([{"name": e["name"], "year_born": e.get("year_born")} for e in executives]), _now()))
+                     (market, symbol, company, json.dumps([{"name": e["name"], "title": e.get("title"), "year_born": e.get("year_born")} for e in executives]), _now()))
 
 
 # ---------- Seed and the weekly check ----------
