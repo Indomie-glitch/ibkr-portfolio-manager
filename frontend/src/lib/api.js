@@ -352,6 +352,12 @@ export function fetchBoard(conId) {
   return getJson(`/directors/${conId}`)
 }
 
+// One person's profile page (#281): roles, Wikidata facts and links, by the company they were found at
+export function fetchPersonProfile({ market, symbol, name }) {
+  const query = new URLSearchParams({ market, symbol, name })
+  return getJson(`/people/profile?${query}`)
+}
+
 // Reads the board now with Claude on the user's API key (about half a US cent)
 export function readBoard(conId) {
   return postJson(`/directors/${conId}`, {}, { timeoutMs: BOARD_TIMEOUT_MS })

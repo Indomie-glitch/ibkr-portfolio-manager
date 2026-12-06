@@ -106,12 +106,12 @@ function ordinal(n) {
   return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`
 }
 
-function listWords(items) {
+export function listWords(items) {
   if (items.length <= 1) return items.join('')
   return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
 }
 
-const ROLE_WORDS = {
+export const ROLE_WORDS = {
   chair: 'Chair',
   deputy_chair: 'Deputy chair',
   lead_independent_director: 'Lead independent director',

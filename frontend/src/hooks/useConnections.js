@@ -10,6 +10,7 @@ import {
   searchStocks,
 } from '../lib/api.js'
 import { buildMap, marketOf, matchSearchResult } from '../lib/connections.js'
+import { isPersonNode, personRef } from '../lib/personPage.js'
 import { StockNavContext } from '../lib/stockNav.js'
 import { useFetch } from './useFetch.js'
 
@@ -31,7 +32,7 @@ async function loadIndices(conId) {
  * board, and opening a node. depth 2 adds the directors' other boards.
  */
 export function useConnections(holding, name, { depth = 1 } = {}) {
-  const { holdings, openStock } = useContext(StockNavContext)
+  const { holdings, openStock, openPerson } = useContext(StockNavContext)
   const market = marketOf(holding)
   // Competitors from the stock's own market by default; "All" adds the other market (CBA's peers start with JPM)
   const [scope, setScope] = useState('same_market')
@@ -79,8 +80,12 @@ export function useConnections(holding, name, { depth = 1 } = {}) {
   }
 
   // Opens what a node points at: a stock (found by symbol first when it has no con_id: a competitor)
-  // or a person's Wikipedia page
+  // or a person's page (#281; their Wikipedia page when there's no person page to open)
   async function open(node) {
+    if (isPersonNode(node) && openPerson) {
+      openPerson(personRef(node, stock))
+      return
+    }
     if (node.link && !node.open) {
       window.open(node.link, '_blank', 'noopener,noreferrer')
       return

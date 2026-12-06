@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 import directors
 import directors_sources as sources
+import person_profile
 import yahoo
 from ib_core import get_contract_info, require_ib
 from names import display_name
@@ -91,6 +92,17 @@ async def read_board(con_id: int, request: Request):
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"The board couldn't be read ({exc.__class__.__name__}).")
     return {**result, "market": market, "symbol": symbol, "can_read": True, "needs": []}
+
+
+@router.get("/people/profile")
+def get_person_profile(market: str, symbol: str, name: str):
+    """One person's profile page (#281): their roles (board seats from the documents read, executive titles
+    from Yahoo), the Wikidata facts when they were matched (photo only with a free licence), the other
+    boards the documents list and the people beside them who sit on other boards. Asked for by the
+    company they were found at and their name, as the Connections map has them; local data only."""
+    if market not in ("ASX", "US") or not symbol.strip() or not name.strip():
+        raise HTTPException(status_code=422, detail="A market (ASX or US), symbol and name are needed")
+    return person_profile.profile(market, symbol.strip().upper(), name.strip())
 
 
 @router.get("/people/{person_id}")

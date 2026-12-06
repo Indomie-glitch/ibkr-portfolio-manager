@@ -121,7 +121,7 @@ flowchart TB
         r_ex["exchange.py<br/>/exchange/rates /exchange/pair<br/>/exchange/history (IDEALPRO)"]
         r_risk["risk.py<br/>/risk /risk/bankruptcy"]
         r_idx["indices.py<br/>/indices /indices/{id}<br/>/indices/{index}/members<br/>/competitors/{id}"]
-        r_dir["directors.py<br/>/directors/{id} (GET, POST)<br/>/directors/asx-terms<br/>/people/{id}"]
+        r_dir["directors.py<br/>/directors/{id} (GET, POST)<br/>/directors/asx-terms<br/>/people/{id}<br/>/people/profile"]
     end
 
     subgraph core["Shared"]
@@ -161,6 +161,7 @@ flowchart TB
         mopsc["mops_client.py<br/>the one MOPS client: listings,<br/>English annual reports, download<br/>(3 s apart, retries)"]
         asxc["asx_client.py<br/>the one asx.com.au client: yearly<br/>announcement lists, terms page -> PDF<br/>(3 s apart; pipeline retries)"]
         scg["supply_chain/<br/>supply chain graph schema,<br/>migrations, write helpers,<br/>theme seed (seed/themes.json),<br/>SEC scout (new filings -> queue),<br/>MOPS scout (Taiwan annual reports),<br/>ASX scout (contract announcements,<br/>after ASX's terms; headline rules),<br/>8-K exhibits (material agreements,<br/>financing / employment skipped),<br/>name resolver (names -> tickers, OpenFIGI),<br/>XBRL customer concentration,<br/>published supplier lists<br/>(Apple, Dell; PDF tables, no AI),<br/>document chunker (filings and<br/>PDFs -> chunks),<br/>Reader (chunks -> candidates, Claude),<br/>Verifier (candidates -> verified links),<br/>merge (one link per pair, confidence,<br/>stale / ended, placeholder upgrades),<br/>orchestrator (holdings first, daily pace,<br/>cost estimates, Claude call spacing),<br/>Anthropic account check (pause when<br/>out of credits, resume by itself),<br/>pipeline switches + status<br/>(supply_chain.sqlite; GET/POST /pipeline)"]
+        pprof["person_profile.py<br/>one person's page: seats, executive<br/>titles, Wikidata facts (free photos<br/>only), shared boards; local data only"]
         ppl["people.py<br/>same person across companies<br/>(Wikidata ID, or name + the<br/>document naming the company)"]
     end
 
@@ -190,7 +191,8 @@ flowchart TB
     r_sum -.->|D:risk| r_risk
     rdata --> yahoo & rmath
     r_idx --> cons & comp & ib_core & fx
-    r_dir --> dirs & ib_core & web
+    r_dir --> dirs & ib_core & web & pprof
+    pprof --> dirs & pdat & ppl
     r_dir -.->|reuses Yahoo info| r_pos
     dirs --> dsrc & ppl & usage & cons
     pdat --> dirs & dsrc & ppl
@@ -257,6 +259,8 @@ flowchart TB
     RiskTile & RiskPanel --> InfoButton["risk/InfoButton.jsx<br/>ⓘ + explainer popover"]
     App --> ConPage["pages/ConnectionsPage.jsx<br/>full map, inspector, list<br/>(from 'Open full map')"]
     ConPage --> detail
+    ConPage & detail --> PersonPage["pages/PersonPage.jsx<br/>a director's or executive's page:<br/>hero, tiles, roles, other connections<br/>(click a person on the map)"]
+    PersonPage --> InfoButton
     App --> Settings["SettingsSheet.jsx + pages/Settings.jsx<br/>(opened from the account menu)"]
     Settings --> PipelineSheet["PipelineSheet.jsx + pipeline/<br/>supply chain pipeline: tiles,<br/>companies, live log<br/>(opened from Settings)"]
     App --> Ticket["OrderTicket.jsx<br/>buy/sell form, live preview"] --> Confirm["OrderConfirm.jsx<br/>review sheet, then 'Order filled'"]
@@ -277,7 +281,7 @@ flowchart TB
         api["lib/api.js<br/>every backend call"]
         helpers["lib/format.js, holdings.js,<br/>summaryDiff.js, summarySections.js,<br/>lotCards.js, listPanes.js,<br/>watchlists.js (localStorage store),<br/>orderTicket.js (ticket maths),<br/>exchange.js (conversion maths)"]
         riskhelpers["lib/riskData.js (one GET /risk<br/>shared by every panel),<br/>riskLayout.js, riskFormat.js,<br/>riskExplainers.js (ⓘ copy)"]
-        conhelpers["lib/connections.js (map layout,<br/>filters, tooltips; pure),<br/>connectionsPage.js (inspector, list,<br/>find; pure), connectionTexts.js (ⓘ),<br/>stockNav.js (open another stock),<br/>hooks/useConnections.js (data + map)"]
+        conhelpers["lib/connections.js (map layout,<br/>filters, tooltips; pure),<br/>connectionsPage.js (inspector, list,<br/>find; pure), connectionTexts.js (ⓘ),<br/>stockNav.js (open a stock or person),<br/>hooks/useConnections.js (data + map),<br/>personPage.js (person page; pure),<br/>personTexts.js (ⓘ)"]
         hooks["hooks/useFetch, useLogin,<br/>useResizableWidth, useStockDrop,<br/>usePrices, useStockSearch,<br/>useMenu, appearance, textSize"]
     end
 
@@ -287,7 +291,7 @@ flowchart TB
 
     App & Markets & Exchange & Convert & Watchlist & Orders & HoldingDetail & Ticket & Confirm & Settings --> api
     RiskTile & RiskPanel & Risk --> riskhelpers --> api
-    detail & ConPage --> conhelpers --> api
+    detail & ConPage & PersonPage --> conhelpers --> api
     api -->|"HTTP / streams"| BE[["Python backend"]]
     Setup & Settings & UpdatePrompt & LinkNotice --> tauri
     tauri -->|Tauri commands| RS[["Rust shell"]]

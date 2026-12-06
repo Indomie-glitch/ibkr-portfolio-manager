@@ -10,7 +10,7 @@ export const FILTER_LABELS = { all: 'ALL', indices: 'INDICES', competitors: 'COM
 export const INSPECTOR_EXPLAINER = {
   title: 'Selected',
   what: 'The details of the node you clicked: for a person, their role here and the other boards the document lists, with a Wikipedia page when one is known; for a stock or index, the facts behind its link. A name in amber means you own it, or the person sits on the board of something you own.',
-  consider: 'Descriptions are put together from the same documents and data as the map, not written by hand, so a person without a document has no description. Double-click a node to open its page; a person opens on Wikipedia.',
+  consider: 'Descriptions are put together from the same documents and data as the map, not written by hand, so a person without a document has no description. Double-click a node to open its page; a person opens their profile (Open profile does the same).',
 }
 
 export const LIST_EXPLAINER = {

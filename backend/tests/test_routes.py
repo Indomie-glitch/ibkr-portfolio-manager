@@ -22,6 +22,7 @@ ENDPOINTS = [
     "GET /news/{con_id}",
     "GET /orders",
     "GET /orders/stream",
+    "GET /people/profile",
     "GET /people/{person_id}",
     "GET /performance/{con_id}",
     "GET /pipeline",

@@ -20,6 +20,8 @@ import OrderTicket from './components/OrderTicket.jsx'
 import Markets from './pages/Markets.jsx'
 import Exchange from './pages/Exchange.jsx'
 import ConnectionsPage from './pages/ConnectionsPage.jsx'
+import PersonPage from './pages/PersonPage.jsx'
+import { backLabel } from './lib/personPage.js'
 import Orders from './pages/Orders.jsx'
 import Positions from './pages/Positions.jsx'
 import Risk from './pages/Risk.jsx'
@@ -38,7 +40,7 @@ import { useLogin } from './hooks/useLogin.js'
 import { RefreshContext } from './hooks/useFetch.js'
 
 const AUTO_REFRESH_MS = 60_000
-const PAGE_TITLES = { overview: 'Overview', positions: 'Positions', markets: 'Markets', exchange: 'Exchange', orders: 'Orders', risk: 'Risk', connections: 'Connections' }
+const PAGE_TITLES = { overview: 'Overview', positions: 'Positions', markets: 'Markets', exchange: 'Exchange', orders: 'Orders', risk: 'Risk', connections: 'Connections', person: 'Person' }
 // /health is a cheap local request, so check it often to notice drops and recoveries quickly
 const HEALTH_CHECK_MS = 5_000
 
@@ -214,6 +216,19 @@ function App() {
     setConnectionSummary(null)
     setPage('connections')
   }
+  // A director's or executive's page (#281), and where it was opened from for the back key: the full
+  // Connections page, or the stock whose Connections section it was clicked in
+  const [personView, setPersonView] = useState(null)
+  function openPerson(person) {
+    if (!person) return
+    const from = page === 'connections' && connectionsStock ? { page: 'connections', stock: connectionsStock } : { page, stock: person.stock }
+    setPersonView({ person, from })
+    setPage('person')
+  }
+  function personBack() {
+    if (personView?.from.page === 'connections') setPage('connections')
+    else if (personView?.from.stock) openStock(personView.from.stock)
+  }
   function openStock(stock) {
     if (positions.some((p) => p.con_id === stock.con_id)) {
       openHolding(stock.con_id)
@@ -296,6 +311,7 @@ function App() {
   if (page === 'connections' && connected && connectionsStock) {
     subtitle = pageSubtitle({ name: connectionsStock.name ?? connectionsStock.symbol, market: marketOf(connectionsStock) }, connectionSummary)
   }
+  if (page === 'person' && (connected || sessionEnded)) subtitle = 'Board and executive roles across listed companies'
   // The Risk page uses daily closes, not the delayed quotes
   if (page === 'risk' && connected) {
     const stocks = holdings.filter((h) => h.sec_type === 'STK').length
@@ -360,7 +376,7 @@ function App() {
         <main className="content">
           {/* Sections that failed to load try again whenever the data is reloaded (#203) */}
           <RefreshContext.Provider value={dataVersion}>
-          <StockNavContext.Provider value={{ holdings, openStock, openConnections }}>
+          <StockNavContext.Provider value={{ holdings, openStock, openConnections, openPerson }}>
             <Toolbar
               title={page === 'watchlist' ? watchlist?.name : PAGE_TITLES[page]}
               subtitle={subtitle}
@@ -371,7 +387,13 @@ function App() {
               }}
               trading={connected ? trading : null}
               listKey={listKey}
-              back={page === 'connections' && connectionsStock ? { label: connectionsStock.symbol, onClick: () => openStock(connectionsStock) } : null}
+              back={
+                page === 'connections' && connectionsStock
+                  ? { label: connectionsStock.symbol, onClick: () => openStock(connectionsStock) }
+                  : page === 'person' && personView
+                    ? { label: backLabel(personView.from), onClick: personBack }
+                    : null
+              }
             />
 
             {/* Settings works without a connection: it's where you'd fix one */}
@@ -519,6 +541,12 @@ function App() {
             {/* Opened from "Open full map" in a stock's Connections section (#279); back returns to that stock */}
             {showData && connected && page === 'connections' && connectionsStock && (
               <ConnectionsPage key={connectionsStock.con_id} holding={connectionsStock} name={connectionsStock.name} onSummary={setConnectionSummary} />
+            )}
+
+            {/* Opened from a person on the Connections map (#281); back returns to where it was opened from */}
+            {/* Local data only, so it also works while the session is ended */}
+            {showData && page === 'person' && personView && (
+              <PersonPage key={`${personView.person.market}:${personView.person.symbol}:${personView.person.name}`} start={personView.person} />
             )}
 
             {ticket && connected && (

@@ -96,15 +96,19 @@ function Inspector({ node, ctx, onOpen }) {
             Open stock
           </button>
         )}
-        {person && d.wikipedia && (
+        {person && (
           <button type="button" className="con-primary" onClick={() => onOpen(node)}>
-            Wikipedia ↗
+            Open profile
           </button>
         )}
+        {person && d.wikipedia && (
+          <a className="con-secondary" href={d.wikipedia} target="_blank" rel="noreferrer">
+            Wikipedia ↗
+          </a>
+        )}
       </div>
-      {person && !d.wikipedia && <p className="con-hint">No Wikipedia page is known for this person.</p>}
       <p className="con-hint">
-        Click any node to inspect it here. Double click opens its page: a stock opens its stock detail, a person opens their Wikipedia page.
+        Click any node to inspect it here. Double click opens its page: a stock opens its stock detail, a person opens their profile.
       </p>
     </div>
   )
