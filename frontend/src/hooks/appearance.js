@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { setWindowTheme } from '../desktop/appMaterial.js'
 
 // 'system' follows the macOS setting; 'light', 'dark' and 'terminal' (dark on near-black) override it.
 // index.html applies the same rules before React loads, to avoid a flash of the wrong theme.
@@ -33,6 +34,7 @@ export function useAppearance() {
       document.documentElement.dataset.theme = appearance === 'terminal' ? 'terminal' : dark ? 'dark' : 'light'
     }
     apply()
+    setWindowTheme(appearance)
     // Only follow macOS changes while on System
     if (appearance !== 'system') return
     media.addEventListener('change', apply)

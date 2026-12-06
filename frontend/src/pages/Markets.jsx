@@ -7,7 +7,7 @@ import { MARKETS_LIST } from '../lib/listPanes.js'
 import HoldingDetail from '../components/HoldingDetail.jsx'
 import MarketFilter from '../components/MarketFilter.jsx'
 import StockRow from '../components/StockRow.jsx'
-import { SearchIcon } from '../components/icons.jsx'
+import SearchField from '../components/SearchField.jsx'
 
 const RECENT_KEY = 'recentStocks'
 const RECENT_LIMIT = 5
@@ -76,16 +76,12 @@ function Markets({ holdings, refreshKey, trading, onTrade, openRequest }) {
     <div className="positions-page">
       <aside {...paneProps}>
         <div className="holdings-list">
-          <label className="search-field">
-            <SearchIcon />
-            <input
-              type="search"
-              placeholder="Search by symbol or company"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search stocks"
-            />
-          </label>
+          <SearchField
+            placeholder="Search by symbol or company"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search stocks"
+          />
 
           <MarketFilter market={market} onChange={setMarket} />
 

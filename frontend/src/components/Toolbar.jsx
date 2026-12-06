@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useListCollapsed, toggleList } from '../hooks/useResizableWidth.js'
-import { RefreshIcon, SidebarIcon } from './icons.jsx'
+import { ClockIcon, LiveIcon, PaperIcon, RefreshIcon, SidebarIcon } from './icons.jsx'
 
 // The account badge's tooltip: whether orders are possible and the order limit
 function tradingTitle(trading) {
@@ -10,6 +10,20 @@ function tradingTitle(trading) {
   return `Connected to your ${trading.account_label.toLowerCase()}.${real} Orders up to ${limit} in the account's currency.`
 }
 
+// A small coloured circle with an icon that widens on hover or keyboard focus to show its label (#377)
+function StatusChip({ tone, icon, label, title }) {
+  return (
+    <span className={`status-chip ${tone}`} tabIndex={0} role="status" aria-label={label} title={title}>
+      <span className="status-chip-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="status-chip-label" aria-hidden="true">
+        {label}
+      </span>
+    </span>
+  )
+}
+
 // Shows or hides the page's list (Positions, Markets); ⌘⌥S does the same (#91)
 function ListToggle({ listKey }) {
   const collapsed = useListCollapsed(listKey)
@@ -17,7 +31,7 @@ function ListToggle({ listKey }) {
   return (
     <button
       type="button"
-      className="button icon-only"
+      className="glass-circle"
       aria-label={label}
       aria-pressed={!collapsed}
       title={`${label} (⌘⌥S)`}
@@ -54,20 +68,28 @@ function Toolbar({ title, subtitle, loading, onRefresh, trading, listKey, back }
       </div>
       <div className="spacer" />
       {trading && trading.account !== 'unknown' && (
-        <div className={`badge badge-account ${trading.account}`} title={tradingTitle(trading)}>
-          <span className="badge-dot" /> {trading.account_label}
-        </div>
+        <StatusChip
+          tone={trading.account}
+          icon={trading.account === 'live' ? <LiveIcon /> : <PaperIcon />}
+          label={trading.account_label}
+          title={tradingTitle(trading)}
+        />
       )}
-      <div className="badge" title="IB prices are delayed about 15 minutes without a market data subscription">
-        <span className="badge-dot" /> Delayed data
-      </div>
+      <StatusChip
+        tone="delayed"
+        icon={<ClockIcon />}
+        label="Delayed data"
+        title="IB prices are delayed about 15 minutes without a market data subscription"
+      />
       <button
         type="button"
-        className={`button ${loading ? 'loading' : ''}`}
+        className={`glass-circle ${loading ? 'loading' : ''}`}
         onClick={onRefresh}
         disabled={loading}
+        aria-label="Refresh"
+        title={loading ? 'Refreshing…' : 'Refresh'}
       >
-        <RefreshIcon /> {loading ? 'Refreshing…' : 'Refresh'}
+        <RefreshIcon />
       </button>
     </header>
   )

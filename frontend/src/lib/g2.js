@@ -3,17 +3,24 @@
 //
 // 1. Where the web view supports CSS corner-shape (Chrome today), index.css uses it: borders, shadows and
 //    focus rings follow the shape by themselves. The Mac app's WKWebView doesn't yet (checked on macOS 27).
-// 2. Otherwise this helper draws the shape for the flat surfaces listed in G2_SELECTOR: a clip-path from
-//    squirclePath() and the border drawn as an SVG stroke in the background (a clip-path would cut off a
-//    CSS border). It is limited to surfaces with no outside shadow, focus ring or pop-over inside, because
-//    clip-path cuts those off too. Everything else keeps border-radius, now from the shared scale --r-1..4.
+// 2. Otherwise this helper draws the shape for the cards, panels, tiles, sheets and menus in G2_SELECTOR: the
+//    element's background, backdrop blur and border move to a ::before that is clipped to squirclePath() (the
+//    border as an SVG stroke). Only that layer is clipped, so children, pop-overs, outside shadows and focus
+//    rings (which keep the plain border-radius, a soft shadow doesn't show the difference) are untouched.
+//    Everything else (buttons, rows, small chips) keeps border-radius from the shared scale --r-1..4.
 
 export const SMOOTHING = 0.6 // Figma's "corner smoothing" for iOS / macOS
 
-// Flat leaf surfaces that are safe to clip
+// Cards, panels, tiles, sheets and menus that get the drawn shape. Their background (not the element) is clipped,
+// so children, pop-overs, shadows and focus rings are untouched. Only surfaces whose background doesn't change
+// on hover belong here (the fill is read once, and again on a theme change or resize).
 export const G2_SELECTOR = [
-  '.stat-card', '.card', '.chart-card', '.position-stat', '.return-tile', '.estimates', '.callout',
-  '.settings-group', '.orders-table', '.borrow-warning', '.connection-card', '.person-photo',
+  '.stat-card', '.card', '.chart-card', '.allocation-card', '.position-stat', '.return-tile', '.ai-summary-card',
+  '.estimates', '.callout', '.not-owned', '.borrow-warning', '.error', '.session-banner', '.session-page-note',
+  '.connection-card', '.settings-group', '.orders-table', '.risk-tile', '.risk-panel', '.person-photo',
+  '.setup-box', '.setup-tip', '.update-dialog', '.pipeline-empty',
+  '.sheet', '.settings-sheet', '.pipeline-sheet', '.account-menu', '.popup-menu', '.add-stock-popover',
+  '.history-popover', '.link-notice', '.risk-explainer',
 ].join(',')
 
 const rad = (deg) => (deg * Math.PI) / 180
@@ -58,29 +65,50 @@ export function squirclePath(width, height, radius, smoothing = SMOOTHING, inset
 
 // ---------- applying it in the page (not tested: needs a browser) ----------
 
+const SIDES = ['Top', 'Right', 'Bottom', 'Left']
+
 function strokeImage(width, height, radius, line, color) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
     `<path d="${squirclePath(width, height, radius, SMOOTHING, line / 2)}" fill="none" stroke="${color}" stroke-width="${line}"/></svg>`
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
 
+// What the helper sets inline: taken off before reading the design's own values, put back after
+const OWN = ['background-color', 'background-image', 'backdrop-filter', '-webkit-backdrop-filter', 'border-color', 'border-width', 'position',
+  ...SIDES.map((s) => `padding-${s.toLowerCase()}`)]
+
 function apply(el) {
-  const box = el.getBoundingClientRect()
-  if (!box.width || !box.height) return
-  // Read the design's own values with the helper's inline styles taken off
-  el.style.removeProperty('border-radius')
-  el.style.removeProperty('border-color')
+  OWN.forEach((p) => el.style.removeProperty(p))
   const css = getComputedStyle(el)
   const radius = parseFloat(css.borderTopLeftRadius) || 0
-  const line = parseFloat(css.borderTopWidth) || 0
-  const color = css.borderTopColor
-  if (radius < 1) return
+  const widths = SIDES.map((s) => parseFloat(css[`border${s}Width`]) || 0)
+  const line = widths[0]
   const w = el.offsetWidth
   const h = el.offsetHeight
-  el.style.setProperty('--g2-clip', `path("${squirclePath(w, h, radius)}")`)
-  el.style.setProperty('--g2-stroke', line ? strokeImage(w, h, radius, line, color) : 'none')
-  el.style.borderRadius = '0'
-  el.style.borderColor = 'transparent'
+  // Only even borders (none, or all four sides the same) can be drawn as one stroke
+  if (!w || !h || radius < 1 || widths.some((x) => x !== line)) {
+    el.classList.remove('g2-path')
+    return
+  }
+  const fillColor = css.backgroundColor
+  const fillImage = css.backgroundImage
+  const backdrop = css.backdropFilter && css.backdropFilter !== 'none' ? css.backdropFilter : css.webkitBackdropFilter || 'none'
+  const set = (k, v) => el.style.setProperty(k, v)
+  set('--g2-clip', `path("${squirclePath(w, h, radius)}")`)
+  set('--g2-stroke', line ? strokeImage(w, h, radius, line, css.borderTopColor) : 'none')
+  set('--g2-fill-color', fillColor)
+  set('--g2-fill-image', fillImage)
+  set('--g2-backdrop', backdrop)
+  // The border moves into the padding (same size), so the drawn background covers exactly the box
+  if (line) {
+    SIDES.forEach((s) => set(`padding-${s.toLowerCase()}`, `${(parseFloat(css[`padding${s}`]) || 0) + line}px`))
+    set('border-width', '0')
+  }
+  set('background-color', 'transparent')
+  set('background-image', 'none')
+  set('backdrop-filter', 'none')
+  set('-webkit-backdrop-filter', 'none')
+  if (css.position === 'static') set('position', 'relative')
   el.classList.add('g2-path')
 }
 

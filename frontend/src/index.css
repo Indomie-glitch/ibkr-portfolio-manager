@@ -14,6 +14,9 @@
   --sheet-dim: rgba(0, 0, 0, 0.12);
   /* Glass (#172): the toolbar, the sidebar's tint over the native material, order / convert / review sheets */
   --glass-bar: rgba(255, 255, 255, 0.72);
+  --glass-field: rgba(255, 255, 255, 0.55);
+  --glass-edge: rgba(0, 0, 0, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
   --glass-side: rgba(255, 255, 255, 0.1);
   --glass-sheet: rgba(255, 255, 255, 0.8);
   --sheet-glass: rgba(255, 255, 255, 0.58);
@@ -131,6 +134,9 @@
   --menu-separator: rgba(255, 255, 255, 0.12);
   --sheet-dim: rgba(0, 0, 0, 0.32);
   --glass-bar: rgba(30, 30, 30, 0.72);
+  --glass-field: rgba(255, 255, 255, 0.08);
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.1);
   --glass-side: rgba(0, 0, 0, 0.12);
   --glass-sheet: rgba(44, 44, 46, 0.82);
   --sheet-glass: rgba(40, 40, 42, 0.62);
@@ -228,6 +234,9 @@
 :root[data-theme='terminal'] {
   --bg: #0b0b0c;
   --sidebar: #141416;
+  --glass-side: rgba(11, 11, 12, 0.62);
+  --glass-bar: rgba(11, 11, 12, 0.74);
+  --glass-sheet: rgba(18, 18, 20, 0.86);
   --sidebar-border: #2a2a2e;
   --surface-2: #1c1c1f;
   --border: #2a2a2e;
@@ -327,7 +336,6 @@ p {
 .sidebar {
   flex-shrink: 0;
   width: 256px;
-  padding: 8px;
 }
 
 .sidebar-panel {
@@ -336,8 +344,9 @@ p {
   gap: 2px;
   height: 100%;
   padding: 10px;
-  border: 1px solid var(--sidebar-border);
-  border-radius: var(--r-3);
+  /* Full height and flush with the window, like Finder (#377): only a hairline on the content side */
+  border: 0;
+  border-right: 1px solid var(--sidebar-border);
   background: var(--sidebar);
 }
 
@@ -455,7 +464,7 @@ p {
   background: var(--warning-dot);
 }
 
-/* Paper / live account (Figma: M6 toolbar "Account Badge") */
+/* Paper / live account (Figma: M6 toolbar "Account Badge"); in the sheets these stay pills */
 .badge-account.paper {
   background: var(--accent-badge-bg);
   color: var(--accent);
@@ -1093,11 +1102,18 @@ p {
 .search-field {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  border-radius: var(--r-1);
-  background: var(--fill-subtle);
-  color: var(--text-3);
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--glass-field);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  color: var(--text-2);
+}
+
+.search-field svg {
+  flex-shrink: 0;
 }
 
 .search-field input {
@@ -1112,11 +1128,17 @@ p {
 }
 
 .search-field input::placeholder {
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .search-field:focus-within {
-  box-shadow: 0 0 0 2px var(--accent-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 2px var(--accent-border);
+}
+
+.search-field.none {
+  border-color: var(--loss);
 }
 
 .segmented {
@@ -2333,7 +2355,7 @@ button.ai-source:hover {
 .in-app .sidebar-drag {
   display: block;
   flex-shrink: 0;
-  height: 30px;
+  height: 38px;
 }
 
 /* ---------- Mac app setup screens (Figma "Desktop app (M7)") ---------- */
@@ -3954,7 +3976,7 @@ button.ai-source:hover {
   color: var(--text-2);
 }
 
-.toolbar .button.icon-only {
+.toolbar .glass-circle:first-child {
   margin-right: 4px;
 }
 
@@ -5861,34 +5883,15 @@ button.ai-source:hover {
   text-decoration: underline;
 }
 
-.con-find {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: var(--r-1);
-  background: var(--risk-key);
-  color: var(--text-2);
-  font-size: 12px;
-}
-
-.con-find input {
-  width: 130px;
-  padding: 2px 0;
-  border: none;
-  outline: none;
-  background: none;
-  color: var(--text);
-  font: inherit;
+/* Find in map: the same capsule, smaller */
+.search-field.con-find {
+  padding: 4px 11px;
   font-size: 11px;
 }
 
-.con-find input::placeholder {
-  color: var(--risk-faint);
-}
-
-.con-find.none {
-  box-shadow: inset 0 0 0 1px var(--loss);
+.search-field.con-find input {
+  width: 130px;
+  font-size: 11px;
 }
 
 .connections-page {
@@ -7144,10 +7147,22 @@ button.ai-source:hover {
 /* Where it isn't (the Mac app's WKWebView today), lib/g2.js draws flat surfaces itself: the clip and the
    border stroke come from the helper; the element's own border is made transparent. */
 .g2-path {
+  isolation: isolate;
+}
+
+.g2-path::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   clip-path: var(--g2-clip);
-  background-image: var(--g2-stroke);
-  background-origin: border-box;
+  background-color: var(--g2-fill-color);
+  background-image: var(--g2-stroke), var(--g2-fill-image);
   background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-backdrop-filter: var(--g2-backdrop, none);
+  backdrop-filter: var(--g2-backdrop, none);
 }
 
 /* ---------- Glass (#172) ---------- */
@@ -7179,7 +7194,6 @@ button.ai-source:hover {
 }
 
 .glass-native .sidebar-panel {
-  border-color: transparent;
   background: var(--glass-side);
 }
 
@@ -7225,5 +7239,109 @@ button.ai-source:hover {
 
   .glass-native .sidebar-panel {
     background: var(--sidebar);
+  }
+}
+
+/* ---------- Round glass buttons and status circles (#377) ---------- */
+
+.glass-circle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--glass-edge);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--glass-field);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 2px 8px rgba(0, 0, 0, 0.12);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.glass-circle:hover:not(:disabled) {
+  background: var(--fill-active);
+}
+
+.glass-circle:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 3px var(--focus-ring);
+}
+
+.glass-circle:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.glass-circle.loading svg {
+  animation: spin 0.9s linear infinite;
+}
+
+/* Live / Paper / Delayed: a circle with an icon that widens to show its label on hover or focus */
+.status-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: default;
+  outline: none;
+}
+
+.status-chip.paper {
+  background: var(--accent-badge-bg);
+  color: var(--accent);
+}
+
+.status-chip.live {
+  background: var(--loss-badge-bg);
+  color: var(--loss);
+}
+
+.status-chip:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.status-chip-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+
+.status-chip-label {
+  max-width: 0;
+  padding-right: 0;
+  opacity: 0;
+  white-space: nowrap;
+  /* Ease-out: starts fast, settles slowly */
+  transition:
+    max-width 250ms cubic-bezier(0.16, 1, 0.3, 1),
+    padding 250ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 200ms ease-out;
+}
+
+.status-chip:hover .status-chip-label,
+.status-chip:focus-visible .status-chip-label {
+  max-width: 140px;
+  padding-right: 12px;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-chip-label {
+    transition: none;
   }
 }
