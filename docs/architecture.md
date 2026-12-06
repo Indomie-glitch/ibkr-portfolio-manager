@@ -118,6 +118,7 @@ flowchart TB
         r_flex["flex.py<br/>/lots/status /lots/{id}"]
         r_sum["summaries.py<br/>/summary/... /portfolio-summary/...<br/>/usage"]
         r_trade["trading.py<br/>/trading/status /orders<br/>/orders/preview /stream<br/>cancel, modify,<br/>/trading/borrowing<br/>/trading/order-limit"]
+        r_ex["exchange.py<br/>/exchange/rates /exchange/pair<br/>/exchange/history (IDEALPRO)"]
         r_risk["risk.py<br/>/risk /risk/bankruptcy"]
         r_idx["indices.py<br/>/indices /indices/{id}<br/>/indices/{index}/members<br/>/competitors/{id}"]
         r_dir["directors.py<br/>/directors/{id} (GET, POST)<br/>/directors/asx-terms<br/>/people/{id}"]
@@ -131,13 +132,14 @@ flowchart TB
         cfg["config.py<br/>.env + app settings"]
         guard["secrets_guard.py<br/>masks secrets in errors"]
         names["names.py<br/>tidy company names"]
-        fx["fx.py<br/>exchange rates: ledger,<br/>IB forex, Yahoo;<br/>daily rate pairs"]
+        fx["fx.py<br/>exchange rates: ledger,<br/>IB forex, Yahoo;<br/>daily rate pairs;<br/>IDEALPRO pairs + rates"]
     end
 
     subgraph data["Data and AI"]
         yahoo["yahoo.py<br/>yfinance wrapper"]
         trading["trading.py<br/>guardrails, confirmation<br/>tokens, order summaries"]
         borrow["borrowing.py<br/>would a buy borrow?<br/>Block borrowing setting"]
+        exch["exchange.py<br/>conversion -> pair order,<br/>checks: never borrows (pure)"]
         lots["lots.py<br/>purchase lots, CGT dates,<br/>daily refresh"]
         flex["flex_report.py<br/>download + parse Flex XML"]
         sfacts["summary_facts.py<br/>stock facts sheet<br/>(every number calculated here)"]
@@ -176,7 +178,10 @@ flowchart TB
     rdata -.->|rate pairs| fx
     fx --> ib_core & yahoo & cache
     r_flex --> lots & ib_core
-    r_trade --> trading & borrow & ib_core & web
+    r_trade --> trading & borrow & exch & ib_core & web
+    r_ex --> exch & fx & ib_core & cache
+    r_ex -.->|cash, open orders| r_trade
+    r_ex -.->|account| r_pos
     r_sum --> sfacts & pfacts & ai & pai & store & lots & web & usage
     r_sum -.->|reuses| r_pos
     r_risk --> rdata & rsec & cache & ib_core
@@ -417,6 +422,8 @@ sequenceDiagram
     end
     C->>You: "Order filled"
 ```
+
+**Converting currency (the IDEALPRO path):** a conversion is an order on a currency pair, so it goes through the same steps. `GET /exchange/pair` finds IBKR's IDEALPRO contract (IBKR lists each pair one way round, e.g. AUD.USD but USD.SGD, so `fx.idealpro_pair` tries the usual order and then the other) and `exchange.conversion_order` turns "AUD to USD" into SELL AUD or BUY the first currency, in whole units of it. `POST /orders/preview` sees the pair's `CASH` contract and calls `checked_conversion` instead of the stock checks: the rate is IB's MIDPOINT, the order limit is checked in the base currency, and `exchange.check_conversion` refuses anything the cash in the "from" currency can't cover (after open orders, a fee allowance and a 0.5% rate buffer for market buys), whatever Block borrowing says. The what-if, the token, placing, the stream and the Orders page are the stock ones.
 
 **Why the token:** it ties "Place" to the exact preview you saw. A double click, an old preview or changed numbers all fail, because each token works once, for 2 minutes, for one set of numbers.
 

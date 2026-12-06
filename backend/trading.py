@@ -189,6 +189,19 @@ def _number_or_none(value):
     return None if number >= UNSET or number != number else number
 
 
+def display_symbol(contract):
+    """A stock's ticker, or a currency pair the way IBKR writes it (AUD.USD)."""
+    return f"{contract.symbol}.{contract.currency}" if contract.secType == "CASH" else contract.symbol
+
+
+def conversion_of(contract, action):
+    """{from_currency, to_currency} for an order on a currency pair (#332), else None."""
+    if contract.secType != "CASH":
+        return None
+    return {"from_currency": contract.currency, "to_currency": contract.symbol} if action == "BUY" \
+        else {"from_currency": contract.symbol, "to_currency": contract.currency}
+
+
 def order_row(trade, names, fills=()):
     """One row of the Orders page. fills: this order's executions (for the average price, the
     commission and the time when the order itself doesn't have them)."""
@@ -204,7 +217,8 @@ def order_row(trade, names, fills=()):
     placed = first.time if first and first.status == "PendingSubmit" else None
     return {
         "order_id": order.orderId or None, "perm_id": order.permId or None,
-        "con_id": contract.conId, "symbol": contract.symbol, "name": names.get(contract.conId),
+        "con_id": contract.conId, "symbol": display_symbol(contract), "name": names.get(contract.conId),
+        "sec_type": contract.secType, "conversion": conversion_of(contract, order.action),
         "currency": contract.currency, "action": order.action, "quantity": _number_or_none(order.totalQuantity),
         "filled": shares or _number_or_none(status.filled) or 0, "order_type": order.orderType,
         "tif": order.tif or "DAY", "limit_price": _number_or_none(order.lmtPrice) if order.orderType == "LMT" else None,
