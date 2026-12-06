@@ -18,6 +18,7 @@ import {
   photoCredit,
   profileRoles,
   profileTiles,
+  repeatsHeadline,
   sourcesText,
   yearsText,
 } from '../lib/personPage.js'
@@ -59,6 +60,8 @@ function Hero({ profile, start, rows, badge }) {
   const text = about(profile, rows)
   const note = profile ? lookupNote(profile) : null
   const facts = heroFacts(profile)
+  const headlineText = profile ? headline(rows) : (start.title ?? '')
+  const showAbout = Boolean(text.text) && !repeatsHeadline(text, headlineText)
   return (
     <div className="person-hero">
       <figure className="person-photo-box">
@@ -83,8 +86,8 @@ function Hero({ profile, start, rows, badge }) {
           {badge && <span className="person-badge">{badge}</span>}
           <InfoButton text={PERSON_EXPLAINERS.about} />
         </div>
-        <p className="person-headline">{profile ? headline(rows) : (start.title ?? '')}</p>
-        {text.text && <p className="person-about">{text.text}</p>}
+        <p className="person-headline">{headlineText}</p>
+        {showAbout && <p className="person-about">{text.text}</p>}
         <p className="person-source">
           {text.fromWikipedia ? 'From Wikipedia' : note}
           {text.url && (

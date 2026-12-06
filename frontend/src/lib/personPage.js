@@ -159,6 +159,12 @@ export function about(profile, rows) {
   return { text: parts.join(' '), url: profile?.facts?.wikipedia_url ?? null, fromWikipedia: false }
 }
 
+// The text built from roles can repeat the headline word for word (one role): then it is left out (#377)
+export function repeatsHeadline(aboutResult, headlineText) {
+  const plain = (t) => (t ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  return !aboutResult.fromWikipedia && Boolean(headlineText) && plain(aboutResult.text) === plain(headlineText)
+}
+
 // Born: Wikidata's birth year, else Yahoo's year born, else about the document's year minus their age
 export function bornText(profile) {
   if (profile?.facts?.birth_year) return String(profile.facts.birth_year)

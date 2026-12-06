@@ -9,6 +9,7 @@ import {
   holdingsBadge,
   isPersonNode,
   lookupNote,
+  repeatsHeadline,
   otherConnections,
   personRef,
   photoCredit,
@@ -172,4 +173,14 @@ describe('other connections', () => {
 test('sources say only what was used', () => {
   expect(sourcesText(profile)).toBe('SOURCES: COMPANY DOCUMENTS · WIKIDATA · WIKIPEDIA')
   expect(sourcesText({ roles: [] })).toBe('NO SOURCES YET: NAME FROM THE CONNECTIONS MAP')
+})
+
+describe('repeatsHeadline', () => {
+  test('is true when the built text is the headline again', () => {
+    expect(repeatsHeadline({ text: 'Co-Founder of Acme AG.', fromWikipedia: false }, 'Co-Founder of Acme AG')).toBe(true)
+  })
+  test('is false for a Wikipedia summary or a longer text', () => {
+    expect(repeatsHeadline({ text: 'Co-Founder of Acme AG', fromWikipedia: true }, 'Co-Founder of Acme AG')).toBe(false)
+    expect(repeatsHeadline({ text: 'Co-Founder of Acme AG. Also on the board of Beta.', fromWikipedia: false }, 'Co-Founder of Acme AG')).toBe(false)
+  })
 })
