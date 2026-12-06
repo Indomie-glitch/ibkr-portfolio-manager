@@ -1,3 +1,4 @@
+import { isPersonNode } from '../../lib/personPage.js'
 import { useEffect, useRef, useState } from 'react'
 import { HEIGHT, WIDTH } from '../../lib/connections.js'
 
@@ -13,7 +14,8 @@ function bounded(view) {
 }
 
 function Node({ node, hovered, selected, onHover, onOpen, onSelect }) {
-  const openable = Boolean(node.open || node.link)
+  // A person always opens their page (#377), whether or not a Wikipedia link is known; hover still shows the tooltip
+  const openable = Boolean(node.open || node.link || isPersonNode(node))
   // In select mode (the full page) a click selects any node and a double click opens it; otherwise a click opens it
   const clickable = onSelect ? true : openable
   const activate = () => (onSelect ? onSelect(node) : onOpen(node))

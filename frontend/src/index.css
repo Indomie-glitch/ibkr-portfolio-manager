@@ -4295,7 +4295,8 @@ button.ai-source:hover {
   position: relative;
   container-type: inline-size;
   gap: 14px;
-  padding-top: 16px;
+  /* Room for the glass toolbar the page scrolls under (--bar-pad, #377) */
+  padding-top: calc(16px + var(--bar-pad, 0px));
 }
 
 .risk-command-bar {
@@ -6806,9 +6807,13 @@ button.ai-source:hover {
 
 /* ---------- Person page (#281, Figma Person / V1 143:1165) ---------- */
 
-.person-page {
-  gap: 12px;
-  padding-top: 20px;
+/* Same spacing as the Risk page (gap and top padding come from .risk-page); nothing in the column shrinks */
+.person-page > * {
+  flex-shrink: 0;
+}
+
+.person-page .person-hero {
+  margin-bottom: 4px;
 }
 
 .con-secondary {
