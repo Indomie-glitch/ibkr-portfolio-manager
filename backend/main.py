@@ -13,7 +13,7 @@ import person_data
 from supply_chain import worker as pipeline
 import lots
 from ib_core import NOT_CONNECTED, ib, keep_connected
-from routers import app as app_routes, directors as directors_routes, flex, indices, pipeline as pipeline_routes, positions, risk, summaries, trading
+from routers import app as app_routes, directors as directors_routes, exchange as exchange_routes, flex, indices, pipeline as pipeline_routes, positions, risk, summaries, trading
 from web import ALLOWED_ORIGINS, end_streams_on_stop
 
 @asynccontextmanager
@@ -82,5 +82,5 @@ app.add_middleware(PathCORS)
 async def connection_error(request: Request, exc: ConnectionError):
     return JSONResponse(status_code=503, content={"detail": NOT_CONNECTED})
 
-for routes in (app_routes, positions, flex, summaries, trading, risk, indices, directors_routes, pipeline_routes):
+for routes in (app_routes, positions, flex, summaries, trading, exchange_routes, risk, indices, directors_routes, pipeline_routes):
     app.include_router(routes.router)

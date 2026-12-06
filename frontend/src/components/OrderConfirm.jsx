@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { modifyOrder, placeOrder, watchOrders } from '../lib/api.js'
 import { formatMoney } from '../lib/format.js'
 import { outcomeUnknown } from '../lib/orderTicket.js'
+import { conversionResult, formatRate, rateText, reviewBalances } from '../lib/exchange.js'
 import { CheckCircleIcon, CheckIcon, InfoIcon, WarningIcon } from './icons.jsx'
 
 // IB statuses after which nothing more will happen to an order
@@ -49,6 +50,7 @@ function replaceNote(preview) {
 function resultText(order, c, accountLabel) {
   const verb = order.action === 'BUY' ? 'Bought' : 'Sold'
   const where = `in your ${accountLabel.toLowerCase()}`
+  if (order.conversion) return conversionResultText(order, where)
   if (order.status === 'Filled') {
     return { title: 'Order filled', tone: 'ok', text: `${verb} ${order.filled} ${order.symbol} at an average of ${formatMoney(order.avg_fill_price, c)} ${where}.` }
   }
@@ -60,6 +62,17 @@ function resultText(order, c, accountLabel) {
   }
   const lasts = order.tif === 'GTC' ? 'It stays open until it fills or you cancel it.' : 'It lasts until today’s close.'
   return { title: 'Order placed', tone: 'ok', text: `IBKR has the order and it will fill when the price allows. ${lasts}` }
+}
+
+// The same for a currency conversion (#332)
+function conversionResultText(order, where) {
+  const done = conversionResult(order)
+  if (order.status === 'Filled') return { title: 'Currency converted', tone: 'ok', text: `${done} ${where}.` }
+  if (FINAL.has(order.status)) {
+    return { title: 'Not converted', tone: 'bad', text: order.message ?? `IBKR ended the conversion (${order.status}).` }
+  }
+  if (done) return { title: 'Partly converted', tone: 'ok', text: `${done} so far ${where}.` }
+  return { title: 'Conversion placed', tone: 'ok', text: 'IBKR has the conversion and will fill it at the market rate. It lasts until the end of the day.' }
 }
 
 // Review, then follow the placed order (Figma "M6 / 3 Review order" and "M6 / 4 Order filled")
@@ -188,11 +201,13 @@ function OrderConfirm({ preview, trading, onEdit, onDone, onViewOrders }) {
         ]
       : [{ kind: 'submitted', label: preview.modify_order_id ? 'Change sent to IBKR' : 'Submitted to IBKR', time: submittedAt }]
     if (fillSeen) {
-      timeline.push({ kind: 'fill', label: `Filled ${fillSeen.filled} of ${order.quantity} at ${formatMoney(order.avg_fill_price, c)}`, time: fillSeen.time })
+      // A conversion's price is a rate (second currency per first), not money
+      const price = order.conversion ? formatRate(order.avg_fill_price) : formatMoney(order.avg_fill_price, c)
+      timeline.push({ kind: 'fill', label: `Filled ${fillSeen.filled} of ${order.quantity} at ${price}`, time: fillSeen.time })
     }
     const commission = order.commission_currency === c ? order.commission : null
     const totalCost =
-      order.filled > 0 && order.avg_fill_price != null
+      !order.conversion && order.filled > 0 && order.avg_fill_price != null
         ? order.filled * order.avg_fill_price + (commission ?? 0) * (order.action === 'BUY' ? 1 : -1)
         : null
     return (
@@ -251,6 +266,10 @@ function OrderConfirm({ preview, trading, onEdit, onDone, onViewOrders }) {
         </div>
       </div>
     )
+  }
+
+  if (preview.conversion) {
+    return <ConversionReview preview={preview} accountLabel={accountLabel} trading={trading} error={error} placing={placing} onEdit={onEdit} onPlace={place} />
   }
 
   const buying = preview.action === 'BUY'
@@ -321,6 +340,74 @@ function OrderConfirm({ preview, trading, onEdit, onDone, onViewOrders }) {
           <div className="spacer" />
           <button type="button" className="pill-button primary" onClick={place} disabled={placing || Boolean(error)}>
             {placing ? 'Sending…' : preview.modify_order_id ? 'Change Order' : `Place ${buying ? 'Buy' : 'Sell'} Order`}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// The review sheet for a currency conversion (#332): what goes, what arrives, the rate, the fee and
+// both currencies' cash before and after
+function ConversionReview({ preview, accountLabel, trading, error, placing, onEdit, onPlace }) {
+  const conv = preview.conversion
+  const from = conv.from_currency
+  const to = conv.to_currency
+  // The pair's rate is second per first; the order sells the first currency when it converts from it
+  const rate = conv.rate ? (preview.action === 'SELL' ? conv.rate : 1 / conv.rate) : null
+  const commission = preview.what_if?.commission
+  return (
+    <div className="sheet-backdrop">
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="review-title">
+        <div className="sheet-title-row">
+          <h2 id="review-title" className="sheet-title">
+            Review conversion
+          </h2>
+          <div className="spacer" />
+          {trading && trading.account !== 'unknown' && (
+            <span className={`badge badge-account ${trading.account}`}>
+              <span className="badge-dot" /> {accountLabel}
+            </span>
+          )}
+        </div>
+
+        <div className="review-summary">
+          <p className="review-headline">
+            Convert {formatMoney(conv.from_amount, from)} to {formatMoney(conv.to_amount, to)}
+          </p>
+          <p className="review-words">Market order on IDEALPRO ({conv.pair}) · Good for today</p>
+        </div>
+
+        <div className="estimates">
+          <Line label="Rate (est.)" value={rateText(from, to, rate)} />
+          <Line
+            label="Commission (est.)"
+            value={commission != null ? formatMoney(commission, preview.what_if.commission_currency) : formatMoney(conv.fee_estimate, from)}
+          />
+          {reviewBalances(conv).map((b) => (
+            <Line key={b.currency} label={`${b.currency} cash after (est.)`} value={formatMoney(b.after, b.currency)} />
+          ))}
+          <Line label="Account" value={accountLabel} />
+          <Line label="You receive (est.)" value={formatMoney(conv.to_amount, to)} total />
+        </div>
+
+        <div className={`callout ${error ? 'error' : ''}`} role={error ? 'alert' : undefined}>
+          {error ? <WarningIcon size={16} /> : <InfoIcon />}
+          <p>
+            {error ??
+              `A market conversion fills at IBKR’s rate when it reaches IDEALPRO, which can differ slightly from the rate shown. It never borrows: the app checked your ${from} cash before it goes.`}
+          </p>
+        </div>
+
+        {preview.what_if?.warning && <p className="sheet-note">IBKR: {preview.what_if.warning}</p>}
+
+        <div className="sheet-footer">
+          <button type="button" className="pill-button secondary" onClick={onEdit} disabled={placing}>
+            Edit
+          </button>
+          <div className="spacer" />
+          <button type="button" className="pill-button primary" onClick={onPlace} disabled={placing || Boolean(error)}>
+            {placing ? 'Sending…' : 'Convert'}
           </button>
         </div>
       </div>

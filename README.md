@@ -54,6 +54,7 @@ Interactive Brokers is a powerful broker, but its native interface is dense and 
 * Watchlists: as many as you like in the sidebar, each with price and day change for any ASX or US stock; add stocks from the watchlist's search field, the Watch button on any stock, or by dragging a row onto a watchlist in the sidebar (stored on your computer only)
 * News sentiment: green or red arrows (1 to 3) on each headline, showing how good or bad it is for that company, judged by Claude once per article
 * Trading (paper or live account, in the browser and the Mac app): an order ticket with IBKR's own cost and commission estimates, a review step, live order status, and an Orders page to change or cancel open orders, and orders that would borrow from IBKR blocked by default. See [Trading safety](#trading-safety)
+* Exchange: your cash in each currency and the rates of USD, AUD, SGD, HKD, CNH, GBP, EUR, JPY, CAD, CHF and NZD against your base currency, with a rate chart (1D to 1Y) and a Convert sheet (either amount, live rate, IBKR's fee, balances before and after, then review and confirm). Conversions are orders on IBKR's IDEALPRO with the same checks as stock orders, never borrow, and appear on the Orders page. When a buy fails because you have no cash in the stock's currency, the order ticket offers **Convert AUD to USD**, which opens Exchange prefilled with the shortfall
 * Purchase dates and 12-month CGT discount dates per lot from an IBKR Flex Query ([setup](docs/flex-query.md)), shown in Your position and used in the AI summary (browser version; the Mac app can't take a Flex token yet)
 * Mac app that sets up and runs IB Gateway itself, with your IBKR password never stored
 * Risk page: 3M / 1Y / 3Y periods, ten headline figures (volatility, betas, effective holdings, max drawdown, Sharpe ratio, tracking error, Value at Risk, liquidity) and twelve panels (concentration, exposure, correlation heatmap (the 10 largest holdings, or all of them in groups that move together), volatility and beta, currency effect, hidden factors, stress tests, Value at Risk, attribution vs your home market's index, example mixes and hedges, bankruptcy risk, liquidity), each with an ⓘ that explains the number in plain words using your own figures; long lists of holdings show the five that matter most, with Show all for the rest (Liquidity lists only what would take a minute or more to sell); worked out from daily closes in your account's currency (Australian dollars and the ASX 200 for an AUD account, Singapore dollars and the STI for SGD), with every formula explained in [docs/risk-maths.md](docs/risk-maths.md). It describes, never advises
@@ -79,7 +80,7 @@ Interactive Brokers is a powerful broker, but its native interface is dense and 
 * [x] **Milestone 5:** AI stock summaries via the Claude API, with summary history and compare, and explanations of price moves since the last summary
 * [ ] **Milestone 5.1:** Purchase dates per lot from an IBKR Flex Query, each with its 12-month CGT date: done in Your position and the AI summary; the Mac app's Settings rows and manual entry are still to do
 * [x] **Milestone 5.2: AI portfolio summary** on the Overview page: 8 sections, citations to the facts and holdings, history and compare
-* [ ] **Milestone 6: Trade placement:** built; the end-to-end paper test run ([checklist](docs/paper-trading-test.md)) is still to do
+* [ ] **Milestone 6: Trade placement:** built, including currency conversion on the Exchange page; the end-to-end paper test run ([checklist](docs/paper-trading-test.md)) is still to do
 * [x] **Milestone 7: Desktop app and sharing:** Mac app (Tauri) with a bundled backend, Gateway setup and sign-in, IBKR password never stored, optional encrypted API key, DMG
 * [x] **Milestone 8: Risk analysis:** a Risk page with 10 headline figures and 12 panels (concentration, exposure, correlation, volatility and beta, currency effect, hidden factors, stress tests, Value at Risk, attribution, example mixes, bankruptcy risk, liquidity), each explained in plain words with your own numbers, and the main findings in the AI portfolio summary ([the maths](docs/risk-maths.md))
 * [x] **Milestone 9: Company connections:** index members, the indexes a stock belongs to, competitors, executives, boards of directors, the Connections section on the stock detail and the full map page
@@ -346,6 +347,10 @@ cd frontend/src-tauri && cargo test
 | `POST /orders/{order_id}/modify` | Changes an open order's quantity, limit price, order type or time in force (Day / GTC); needs a `confirmation_token` from a preview of the changed order. If IBKR can't make the change in place (e.g. market to limit), the order is cancelled and placed again, and the response's `replaced` says so |
 | `GET /orders` | Open orders (from every client), and today's filled and cancelled orders, for the Orders page |
 | `GET /orders/stream` | Server-Sent Events: every known order at the start (`orders`), then each status change or fill (`order`) |
+| **Currency exchange** | Conversions are orders on an IDEALPRO currency pair: `POST /orders/preview` and `POST /orders` take the pair's `con_id` (from `GET /exchange/pair`), with the same checks, preview, token and order limit as a stock order, and they show on the Orders page. A conversion never borrows |
+| `GET /exchange/rates` | The cash held per currency (with its value in the base currency), and each currency on offer (USD, AUD, SGD, HKD, CNH, GBP, EUR, JPY, CAD, CHF, NZD) against the base currency with the day's change (IB MIDPOINT rates) |
+| `GET /exchange/pair?from_currency=AUD&to_currency=USD` | The IDEALPRO pair for a conversion (IBKR lists each pair one way round: the order buys or sells its first currency), the live rate, the cash in both currencies and what open orders will take from it, and IBKR's fee terms |
+| `GET /exchange/history/{currency}?quote=AUD&range=1M` | Rate history of one currency in another (`1D`, `1W`, `1M`, `3M`, `1Y`) from IB's MIDPOINT bars, cached 60 s |
 
 **Note on market data:** if your live IBKR account is logged in somewhere else (TWS, the mobile app or the web portal), IB blocks quotes on the paper account (error 10197). The app then works out day change from IB's daily price history instead.
 
@@ -381,6 +386,11 @@ in both the browser version and the Mac app. Orders on a live account use real m
   zero. Sells are never blocked. Open buy orders (from this app, TWS or the phone) are counted: what they
   will use when they fill is taken off the cash first, so two buys that each fit your cash but
   together would borrow are blocked.
+* **Currency conversions never borrow.** A conversion on IBKR's IDEALPRO market can take at most
+  the cash you hold in the currency you convert from (after open orders, a fee allowance and, for
+  market orders whose cost moves with the rate, 0.5% for rate changes), whatever Block borrowing
+  says. It is otherwise checked like a stock order: preview, confirmation token, and the order limit
+  in your base currency.
 * **Regular trading hours only.** Orders never trade before the open or after the close.
 * **You choose how long an order lasts.** **Day** orders end at today's close if they haven't
   filled. **Good till cancelled** orders stay open on later days until they fill or you cancel them,

@@ -46,8 +46,10 @@ def clean(value):
 # Small time-based cache so repeated requests don't hit IB's history limit (about 60 per 10 min)
 history_cache = {}
 
-async def get_bars(con_id, duration, bar_size, max_age):
-    key = (con_id, duration, bar_size)
+async def get_bars(con_id, duration, bar_size, max_age, what="TRADES"):
+    """IB's history bars, cached for max_age seconds. what: TRADES for stocks; MIDPOINT for currency
+    pairs (they have no trades), which also trade around the clock, so outside hours count."""
+    key = (con_id, duration, bar_size, what)
     cached = history_cache.get(key)
     if cached and time.monotonic() - cached[0] < max_age:
         return cached[1]
@@ -56,7 +58,7 @@ async def get_bars(con_id, duration, bar_size, max_age):
         return []
     bars = await ib.reqHistoricalDataAsync(
         contract, endDateTime="", durationStr=duration, barSizeSetting=bar_size,
-        whatToShow="TRADES", useRTH=True, timeout=20,
+        whatToShow=what, useRTH=what == "TRADES", timeout=20,
     )
     history_cache[key] = (time.monotonic(), bars)
     return bars

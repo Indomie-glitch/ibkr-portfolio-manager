@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 import borrowing
 import config
+import exchange
 import fx
 import trading
 from ib_core import build_quote, clean, fetch_tickers, get_contract_info, ib, require_ib
@@ -35,20 +36,44 @@ class OrderRequest(BaseModel):
     limit_price: float | None = None
     tif: Literal["DAY", "GTC"] = "DAY"
 
-# The last price each stock was valued at, to value open market orders (they have no limit price)
+# The last price each stock (or rate each currency pair) was valued at, to value open market
+# orders (they have no limit price)
 last_prices = {}
 
 async def open_buy_commitments(exclude_order_id=None):
-    """What open buy orders (from every client: this app, TWS, mobile) will use when they fill, per
-    currency, for the borrowing check: {currency: cost with fees}. exclude_order_id: an order being
+    """What open orders (from every client: this app, TWS, mobile) will take from cash when they
+    fill, per currency, for the borrowing and conversion checks: {currency: amount}. Stock buys
+    count with fees; conversions (#332) take their from currency. exclude_order_id: an order being
     changed, which the new numbers replace."""
     try:
         await asyncio.wait_for(ib.reqAllOpenOrdersAsync(), timeout=5)
     except Exception:  # IB slow or refused: use the orders this connection already knows
         pass
-    pending = [t for t in ib.openTrades()
-               if t.contract.secType == "STK" and t.order.action == "BUY" and t.contract.currency
-               and t.order.orderId != exclude_order_id]
+    others = [t for t in ib.openTrades() if t.order.orderId != exclude_order_id]
+    pending = [t for t in others if t.contract.secType == "STK" and t.order.action == "BUY" and t.contract.currency]
+    reserved = borrowing.reserved_by_open_buys(await stock_buy_values(pending))
+    for currency, amount in await conversion_spending([t for t in others if t.contract.secType == "CASH"]):
+        reserved[currency] = reserved.get(currency, 0.0) + amount
+    return reserved
+
+async def conversion_spending(trades):
+    """(currency, amount) each open conversion will take from cash."""
+    spent = []
+    for trade in trades:
+        left = trade.remaining()
+        if left <= 0:
+            continue
+        contract, order = trade.contract, trade.order
+        rate = order.lmtPrice if order.orderType == "LMT" and order.lmtPrice else last_prices.get(contract.conId)
+        if not rate and order.action == "BUY":
+            rate, _ = await fx.pair_rate(contract)
+        taken = exchange.spend(order.action, left, rate, contract.symbol, contract.currency)
+        if taken:
+            spent.append(taken)
+    return spent
+
+async def stock_buy_values(pending):
+    """(currency, value) of what's left to buy in each open stock buy order."""
 
     async def value_of(trade):
         left = trade.remaining()
@@ -67,15 +92,17 @@ async def open_buy_commitments(exclude_order_id=None):
         return trade.contract.currency, left * price if price and left > 0 else None
 
     values = await asyncio.gather(*(value_of(t) for t in pending))
-    return borrowing.reserved_by_open_buys([(currency, value) for currency, value in values if value])
+    return [(currency, value) for currency, value in values if value]
 
 async def checked_order(order: OrderRequest, replacing_order_id=None):
     """Everything an order needs before IB sees it: the contract, the price it's valued at, the
     guardrail status and the problems that stop it (trading.check_order). replacing_order_id: the
     open order this one changes, which doesn't count against the cash."""
     contract, _ = await get_contract_info(order.con_id)
-    if contract is None or contract.secType != "STK":
-        raise HTTPException(status_code=404, detail="Unknown stock")
+    if contract is None or contract.secType not in ("STK", "CASH"):
+        raise HTTPException(status_code=404, detail="Unknown stock or currency pair")
+    if contract.secType == "CASH":
+        return await checked_conversion(order, contract, replacing_order_id)
     if order.order_type == "LMT" and order.limit_price:
         price = order.limit_price
     else:
@@ -103,6 +130,49 @@ async def checked_order(order: OrderRequest, replacing_order_id=None):
     return {
         "contract": contract, "price": price, "held": held, "status": status, "problems": problems,
         "value": value, "value_base": value_base, "base_currency": base, "borrow": borrow,
+    }
+
+async def checked_conversion(order: OrderRequest, contract, replacing_order_id=None):
+    """checked_order for a currency conversion on IDEALPRO (#332): the same guardrails (trading
+    status, the order limit in the base currency), but a conversion never borrows, whatever the
+    borrowing setting: its from currency's cash must cover it (exchange.check_conversion)."""
+    first, second = contract.symbol, contract.currency
+    if order.order_type == "LMT" and order.limit_price:
+        rate = order.limit_price
+    else:
+        rate, _ = await fx.pair_rate(contract)
+    if rate:
+        last_prices[order.con_id] = rate
+    account_data = await account()
+    base = account_data["currency"]
+    sides = trading.conversion_of(contract, order.action)
+    source = sides["from_currency"]
+    from_to_base = await fx.rate_to_base(source, base, account_data["fx_rates"])
+    usd_to_base = await fx.rate_to_base("USD", base, account_data["fx_rates"])
+    given = exchange.amounts(order.action, order.quantity, rate, first, second) if rate else None
+    fee_from = None
+    if given and from_to_base and usd_to_base:
+        fee_usd = exchange.fee_usd(given["from_amount"] * from_to_base / usd_to_base)
+        fee_from = fee_usd * usd_to_base / from_to_base
+    reserved = await open_buy_commitments(replacing_order_id)
+    status = trading.status(ib.managedAccounts())
+    cash = account_data.get("cash_by_currency", {})
+    problems, value_base = exchange.check_conversion(
+        order.model_dump(), rate, first, second, cash, reserved, from_to_base, fee_from, status, base)
+    value_usd = value_base / usd_to_base if value_base and usd_to_base else None
+    return {
+        "contract": contract, "price": rate, "held": None, "status": status, "problems": problems,
+        # In the pair's second currency, like a stock order's value in the stock's currency
+        "value": order.quantity * rate if rate else None,
+        "value_base": value_base, "base_currency": base, "borrow": None,
+        "conversion": {
+            **sides, "pair": f"{first}.{second}", "rate": rate,
+            "from_amount": given and given["from_amount"], "to_amount": given and given["to_amount"],
+            "fee_estimate": fee_from, "fee_currency": source,
+            "cash_before": {c: cash.get(c, 0.0) for c in (sides["from_currency"], sides["to_currency"])},
+            "reserved": {c: round(reserved.get(c, 0.0), 2) for c in (sides["from_currency"], sides["to_currency"])},
+            "odd_lot": value_usd is not None and value_usd < exchange.IDEALPRO_MIN_USD,
+        },
     }
 
 def account_id():
@@ -171,7 +241,8 @@ async def preview_order(order: OrderRequest, request: Request):
         except Exception as exc:
             checked["problems"].append(f"IB couldn't preview this order ({mask_secrets(exc)}).")
     return {
-        "con_id": order.con_id, "symbol": contract.symbol, "exchange": contract.primaryExchange,
+        "con_id": order.con_id, "symbol": trading.display_symbol(contract),
+        "exchange": contract.primaryExchange or contract.exchange, "sec_type": contract.secType,
         "currency": contract.currency, "action": order.action, "quantity": order.quantity,
         "order_type": order.order_type, "limit_price": order.limit_price, "tif": order.tif,
         "price_used": checked["price"], "estimated_value": checked["value"],
@@ -180,6 +251,8 @@ async def preview_order(order: OrderRequest, request: Request):
         "what_if": what_if, "problems": checked["problems"], "can_submit": not checked["problems"],
         # Set when the order would borrow: {currency, amount, cost, available, reason, blocked, message}
         "borrow": checked.get("borrow"),
+        # Set for a currency conversion: from / to currency and amounts, rate, fee, cash before
+        "conversion": checked.get("conversion"),
         "confirmation_token": token, "confirmation_expires_in_s": trading.TOKEN_LIFETIME_S if token else None,
     }
 
@@ -202,7 +275,8 @@ def trade_summary(trade):
                    and f.commissionReport.commission < trading.UNSET]
     return {
         "order_id": trade.order.orderId, "perm_id": trade.order.permId or None,
-        "con_id": trade.contract.conId, "symbol": trade.contract.symbol,
+        "con_id": trade.contract.conId, "symbol": trading.display_symbol(trade.contract),
+        "sec_type": trade.contract.secType, "conversion": trading.conversion_of(trade.contract, trade.order.action),
         "action": trade.order.action, "quantity": trade.order.totalQuantity, "order_type": trade.order.orderType,
         "tif": trade.order.tif or "DAY",
         "limit_price": clean(trade.order.lmtPrice) if trade.order.orderType == "LMT" else None,
@@ -230,7 +304,7 @@ async def place_order(order: PlaceOrderRequest, request: Request):
         if checked["problems"]:
             raise HTTPException(status_code=409, detail=" ".join(checked["problems"]))
         trade = ib.placeOrder(checked["contract"], trading.build_order(details))
-        print(f"Order placed: {order.action} {order.quantity:g} {checked['contract'].symbol} {order.order_type} "
+        print(f"Order placed: {order.action} {order.quantity:g} {trading.display_symbol(checked['contract'])} {order.order_type} "
               f"(order {trade.order.orderId})")
         # Give IB a moment to accept or reject it, so the app can say which
         for _ in range(25):

@@ -22,7 +22,7 @@ from ib_async import Forex
 
 import yahoo
 from cache import cached
-from ib_core import ib
+from ib_core import contract_cache, get_bars, ib
 
 TTL = 5 * 60  # seconds a looked-up rate is reused
 IB_TIMEOUT = 4  # seconds to wait for IB's forex quote
@@ -44,6 +44,11 @@ QUOTE_ORDER = ("EUR", "GBP", "AUD", "NZD", "USD", "CAD", "CHF", "JPY")
 
 def _quote_rank(currency):
     return (QUOTE_ORDER.index(currency), "") if currency in QUOTE_ORDER else (len(QUOTE_ORDER), currency)
+
+
+def pair_order(a, b):
+    """(first, second) the way the market usually quotes a pair: AUD.USD, USD.SGD, EUR.GBP."""
+    return (a, b) if _quote_rank(a) <= _quote_rank(b) else (b, a)
 
 
 @dataclass(frozen=True)
@@ -156,3 +161,51 @@ async def fill_missing(ledger_rates, currencies, base):
             if rate is not None:
                 rates[currency] = rate
     return rates
+
+
+# ---------- IDEALPRO pairs for conversions (#332) ----------
+
+# {frozenset({a, b}): qualified contract}, found once (a pair IB doesn't list isn't kept, so a
+# lookup that failed while Gateway was down is tried again)
+idealpro_pairs = {}
+PAIR_RATE_TTL = 15  # seconds a pair's live rate is reused
+CLOSE_RATE_AGE = 10 * 60  # seconds the daily MIDPOINT bars behind a fallback rate are reused
+
+
+async def idealpro_pair(a, b):
+    """IB's IDEALPRO contract for two currencies, whichever way round IB lists the pair (the
+    market's usual order is tried first), or None. Its symbol is the first currency, its currency
+    the second."""
+    key = frozenset((a, b))
+    if key not in idealpro_pairs:
+        for first, second in (pair_order(a, b), pair_order(a, b)[::-1]):
+            contract = Forex(first + second, exchange="IDEALPRO")
+            qualified = await asyncio.wait_for(ib.qualifyContractsAsync(contract), timeout=10)
+            if qualified and qualified[0] is not None and contract.conId:
+                idealpro_pairs[key] = contract
+                # get_contract_info (orders, history) then needs no extra request
+                contract_cache.setdefault(contract.conId, (contract, None))
+                break
+    return idealpro_pairs.get(key)
+
+
+async def pair_rate(contract):
+    """(rate, source) for an IDEALPRO pair, in second currency per first: "live" = the midpoint of
+    IB's quote, "close" = the last daily MIDPOINT close (no quote, e.g. at the weekend), or
+    (None, None)."""
+    async def look_up():
+        try:
+            [ticker] = await asyncio.wait_for(ib.reqTickersAsync(contract), timeout=IB_TIMEOUT)
+            price = _price(ticker)
+        except Exception:
+            price = None
+        if price is not None:
+            return price, "live"
+        bars = await daily_midpoints(contract)
+        return (bars[-1].close, "close") if bars else (None, None)
+    return await cached(("pair_rate", contract.conId), PAIR_RATE_TTL, look_up)
+
+
+async def daily_midpoints(contract):
+    """The last week's daily MIDPOINT bars (today's still forming), for the previous close."""
+    return await get_bars(contract.conId, "1 W", "1 day", max_age=CLOSE_RATE_AGE, what="MIDPOINT")

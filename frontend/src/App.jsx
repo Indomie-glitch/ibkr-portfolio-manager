@@ -18,6 +18,7 @@ import Overview from './pages/Overview.jsx'
 import OrderConfirm from './components/OrderConfirm.jsx'
 import OrderTicket from './components/OrderTicket.jsx'
 import Markets from './pages/Markets.jsx'
+import Exchange from './pages/Exchange.jsx'
 import ConnectionsPage from './pages/ConnectionsPage.jsx'
 import PersonPage from './pages/PersonPage.jsx'
 import { backLabel } from './lib/personPage.js'
@@ -39,7 +40,7 @@ import { useLogin } from './hooks/useLogin.js'
 import { RefreshContext } from './hooks/useFetch.js'
 
 const AUTO_REFRESH_MS = 60_000
-const PAGE_TITLES = { overview: 'Overview', positions: 'Positions', markets: 'Markets', orders: 'Orders', risk: 'Risk', connections: 'Connections', person: 'Person' }
+const PAGE_TITLES = { overview: 'Overview', positions: 'Positions', markets: 'Markets', exchange: 'Exchange', orders: 'Orders', risk: 'Risk', connections: 'Connections', person: 'Person' }
 // /health is a cheap local request, so check it often to notice drops and recoveries quickly
 const HEALTH_CHECK_MS = 5_000
 
@@ -62,7 +63,7 @@ async function readHealth() {
 // if the backend is up but IB Gateway isn't; 'not_answering' if Gateway is connected but IBKR stopped
 // answering (usually the account logged in somewhere else, #285); otherwise 'connected'
 // What the pages that need IB are called in the "session ended" note
-const PAGE_NAMES = { markets: 'Markets', watchlist: 'This watchlist', orders: 'Orders', risk: 'Risk', connections: 'Connections' }
+const PAGE_NAMES = { markets: 'Markets', exchange: 'Exchange', watchlist: 'This watchlist', orders: 'Orders', risk: 'Risk', connections: 'Connections' }
 
 function connectionState(health) {
   if (health === null) return IN_APP ? 'starting' : 'checking'
@@ -103,6 +104,9 @@ function App() {
   const [trading, setTrading] = useState(null)
   // The open order ticket: { stock, side, review (the preview being confirmed), nonce } or null
   const [ticket, setTicket] = useState(null)
+  // The Convert sheet to open on Exchange, from the order ticket's borrow warning (#332):
+  // { from, to, amount, amountIn, roundUp, nonce }
+  const [exchangeOpen, setExchangeOpen] = useState(null)
   // The Risk page's { meta, failed } (days used, last close), for its toolbar subtitle
   const [riskState, setRiskState] = useState(null)
   // Only the newest request may update state, in case an older one finishes later
@@ -303,6 +307,7 @@ function App() {
   if (connection === 'stopped') subtitle = 'Not running'
   if (page === 'orders' && connected) subtitle = updated
   if (page === 'markets' && connected) subtitle = 'Search stocks on the ASX and US exchanges'
+  if (page === 'exchange' && connected) subtitle = 'Convert between currencies on IBKR’s IDEALPRO'
   if (page === 'connections' && connected && connectionsStock) {
     subtitle = pageSubtitle({ name: connectionsStock.name ?? connectionsStock.symbol, market: marketOf(connectionsStock) }, connectionSummary)
   }
@@ -465,7 +470,7 @@ function App() {
             )}
 
             {/* These pages need live data from IB, so there is no dimmed view: say why instead */}
-            {sessionEnded && ['markets', 'watchlist', 'orders', 'risk', 'connections'].includes(page) && (
+            {sessionEnded && ['markets', 'exchange', 'watchlist', 'orders', 'risk', 'connections'].includes(page) && (
               <div className="page-message">
                 <div className="session-page-note" role="status">
                   <span>
@@ -487,6 +492,20 @@ function App() {
                 refreshKey={dataVersion}
                 trading={trading}
                 onTrade={(stock, side) => setTicket({ stock, side })}
+              />
+            )}
+
+            {/* Rates and conversions come from IB too */}
+            {showData && connected && page === 'exchange' && (
+              <Exchange
+                openRequest={exchangeOpen}
+                refreshKey={dataVersion}
+                trading={trading}
+                onDone={load}
+                onViewOrders={() => {
+                  setPage('orders')
+                  load()
+                }}
               />
             )}
 
@@ -544,6 +563,11 @@ function App() {
                   onReview={(review) => setTicket((t) => ({ ...t, review }))}
                   hidden={Boolean(ticket.review)}
                   previewNonce={ticket.nonce ?? 0}
+                  onConvert={(conversion) => {
+                    closeTicket()
+                    setExchangeOpen({ ...conversion, nonce: Date.now() })
+                    setPage('exchange')
+                  }}
                 />
                 {ticket.review && (
                   <OrderConfirm
