@@ -4,8 +4,6 @@ A cleaner, more intuitive portfolio dashboard for Interactive Brokers, with AI s
 
 Interactive Brokers is a powerful broker, but its native interface is dense and hard to navigate. This project connects directly to IBKR through IB Gateway and presents your portfolio in a simpler, modern interface, in the browser or as a Mac app.
 
-> **Status:** Dashboard, stock detail, Markets search, watchlists, trading and AI summaries (per stock and for the whole portfolio) work, in the browser and as a Mac app for Apple Silicon (version 0.2.1).
-
 ## Screenshots
 
 | | Light | Dark |
