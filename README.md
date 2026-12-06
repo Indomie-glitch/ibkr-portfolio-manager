@@ -97,7 +97,7 @@ Interactive Brokers is a powerful broker, but its native interface is dense and 
 | Broker connection | Interactive Brokers IB Gateway |
 | Backend | Python 3.11, [FastAPI](https://fastapi.tiangolo.com/), [ib_async](https://github.com/ib-api-reloaded/ib_async) (the maintained successor to ib_insync) |
 | Extra market data | [yfinance](https://github.com/ranaroussi/yfinance) (Yahoo Finance) for company info, fundamentals, news and long-term performance |
-| Frontend | [React](https://react.dev/) with [Vite](https://vite.dev/), plain CSS, hand-drawn SVG charts |
+| Frontend | [React](https://react.dev/) with [Vite](https://vite.dev/), plain CSS, hand-drawn SVG charts; one corner radius scale with continuous (squircle) corners |
 | AI | Claude API (Claude Haiku 4.5 by default; Haiku 5.5 and Sonnet 5.5 selectable) for stock and portfolio summaries and news sentiment |
 | Mac app | [Tauri 2](https://tauri.app/) (Rust) wrapping the React frontend; the backend bundled with PyInstaller |
 | Tests | Python `unittest` (backend), [Vitest](https://vitest.dev/) (frontend), `cargo test` (Mac app shell) |
