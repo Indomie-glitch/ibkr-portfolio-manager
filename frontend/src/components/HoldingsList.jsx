@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { companyName, formatNumber, formatPercent, trendClass } from '../lib/format.js'
-import { SearchIcon } from './icons.jsx'
+import SearchField from './SearchField.jsx'
 import { useResizableWidth } from '../hooks/useResizableWidth.js'
 import { HOLDINGS_LIST } from '../lib/listPanes.js'
 import { draggableStock } from '../lib/watchlists.js'
@@ -22,15 +22,12 @@ function HoldingsList({ holdings, selectedId, onSelect }) {
     <>
       <aside {...paneProps}>
         <div className="holdings-list">
-          <label className="search-field">
-            <SearchIcon />
-            <input
-              type="search"
-              placeholder="Search holdings"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
+          <SearchField
+            placeholder="Search holdings"
+            aria-label="Search holdings"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
 
           <MarketFilter market={market} onChange={setMarket} />
 

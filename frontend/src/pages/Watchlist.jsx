@@ -9,7 +9,8 @@ import HoldingDetail from '../components/HoldingDetail.jsx'
 import MarketFilter from '../components/MarketFilter.jsx'
 import PopupMenu from '../components/PopupMenu.jsx'
 import StockRow from '../components/StockRow.jsx'
-import { PlusIcon, SearchIcon, StarIcon } from '../components/icons.jsx'
+import SearchField from '../components/SearchField.jsx'
+import { PlusIcon, StarIcon } from '../components/icons.jsx'
 
 // Search results under the field, each with an Add button (Figma M6 / 10 node 42:1357)
 function AddStockPopover({ query, list, onAdded }) {
@@ -88,18 +89,14 @@ function Watchlist({ list, holdings, refreshKey, trading, onTrade }) {
       <aside {...paneProps}>
         <div className="holdings-list">
           <div className="add-stock">
-            <label className="search-field">
-              <SearchIcon />
-              <input
-                ref={searchRef}
-                type="search"
-                placeholder="Add a stock to this watchlist"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
-                aria-label="Add a stock to this watchlist"
-              />
-            </label>
+            <SearchField
+              inputRef={searchRef}
+              placeholder="Add a stock to this watchlist"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
+              aria-label="Add a stock to this watchlist"
+            />
             {q && <AddStockPopover query={q} list={list} onAdded={add} />}
           </div>
 

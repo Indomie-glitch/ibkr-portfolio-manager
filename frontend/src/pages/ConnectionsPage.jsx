@@ -1,6 +1,7 @@
 // The full Connections page (#279, Figma Connections / V2 142:1157), opened from "Open full map" in a
 // stock's Connections section. Same map as the section (ConnectionMap, buildMap), larger, with an
 // inspector for the selected node and the list of every connection under it.
+import SearchField from '../components/SearchField.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import ConnectionMap from '../components/detail/ConnectionMap.jsx'
 import { Legend, Notes, ScopeKeys } from '../components/detail/ConnectionParts.jsx'
@@ -203,11 +204,8 @@ function ConnectionsPage({ holding, name, onSummary }) {
         <button type="button" className={`con-mine-key ${onlyMine ? 'active' : ''}`} aria-pressed={onlyMine} onClick={() => setOnlyMine(!onlyMine)}>
           ● ONLY MINE
         </button>
-        <label className={`con-find ${noMatch ? 'none' : ''}`}>
-          <span aria-hidden="true">⌕</span>
-          <input type="search" placeholder="Find in map" value={query} onChange={(e) => find(e.target.value)} aria-label="Find in map"
-            title={noMatch ? 'Nothing on the map matches' : undefined} />
-        </label>
+        <SearchField className="con-find" none={noMatch} placeholder="Find in map" value={query} onChange={(e) => find(e.target.value)}
+          aria-label="Find in map" title={noMatch ? 'Nothing on the map matches' : undefined} />
       </div>
 
       <div className="con-main">
