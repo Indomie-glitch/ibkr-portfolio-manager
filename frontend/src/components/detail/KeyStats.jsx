@@ -63,7 +63,7 @@ function KeyStats({ holding }) {
       </div>
       {error && <p className="section-footnote">Some statistics are unavailable from Yahoo Finance right now.</p>}
       {!error && q.bid == null && (
-        <p className="section-footnote">Bid and ask need live delayed quotes from IB, which aren’t available right now.</p>
+        <p className="section-footnote">Bid and ask aren’t available from IB right now.</p>
       )}
     </>
   )

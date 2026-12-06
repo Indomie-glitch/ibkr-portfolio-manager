@@ -46,34 +46,6 @@ export function SparklesIcon({ size = 16 }) {
   )
 }
 
-// Small icons for the toolbar's status circles (#377)
-export function PaperIcon({ size = 14 }) {
-  return (
-    <Icon size={size} viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3.5 1.75h4.4l2.6 2.6v7.9h-7z" />
-      <path d="M7.7 1.75v2.8h2.8M5 7.2h3.8M5 9.4h3.8" />
-    </Icon>
-  )
-}
-
-export function LiveIcon({ size = 14 }) {
-  return (
-    <Icon size={size} viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-      <circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none" />
-      <path d="M4.3 4.3a3.8 3.8 0 0 0 0 5.4M9.7 4.3a3.8 3.8 0 0 1 0 5.4M2.4 2.4a6.5 6.5 0 0 0 0 9.2M11.6 2.4a6.5 6.5 0 0 1 0 9.2" />
-    </Icon>
-  )
-}
-
-export function ClockIcon({ size = 14 }) {
-  return (
-    <Icon size={size} viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="7" cy="7" r="5.2" />
-      <path d="M7 4v3.2l2.1 1.2" />
-    </Icon>
-  )
-}
-
 export function RefreshIcon({ size = 14 }) {
   return (
     <Icon size={size} viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">

@@ -29,7 +29,7 @@ Interactive Brokers is a powerful broker, but its native interface is dense and 
 |---|---|
 | ![Connections page, light mode](docs/screenshots/connections-page-light.png) | ![Connections page, dark mode](docs/screenshots/connections-page-dark.png) |
 
-*Paper trading account; prices delayed about 15 minutes. These screenshots predate Markets, watchlists, trading and the AI summaries.*
+*Paper trading account. These screenshots predate Markets, watchlists, trading and the AI summaries.*
 
 ## Features
 
@@ -288,7 +288,7 @@ cd frontend/src-tauri && cargo test
 | `GET /health` | Whether the backend is connected to IB Gateway (and if not, why), and whether IBKR still answers while connected (it stops when the account logs in somewhere else) |
 | `GET /account` | Net liquidation, cash, positions value, buying power, unrealised P&L, FX rates (IB's ledger, plus IB forex or Yahoo for currencies the account holds no cash in), cash per currency and any negative balances (money owed to IBKR) |
 | `GET /positions` | Each holding with price, market value, unrealised P&L and company name |
-| `GET /quotes` | Last price and day change per holding (delayed) |
+| `GET /quotes` | Last price and day change per holding |
 | `GET /history/{con_id}?range=1M` | Price history for the chart (`1D`, `1W`, `1M`, `3M`, `1Y`, `All`) |
 | **Markets** | |
 | `GET /search?q=` | ASX and US stocks matching a symbol or company name (IB symbol search, cached 10 min), marked if owned |
@@ -362,8 +362,9 @@ cd frontend/src-tauri && cargo test
 Trading is **on** whenever the app is connected to IB Gateway, for a **paper or live** account,
 in both the browser version and the Mac app. Orders on a live account use real money.
 
-* **Know which account you're on.** The toolbar always shows a badge: **Paper account** (blue) or
-  **Live account** (red). IBKR paper account IDs start with D.
+* **Know which account you're on.** The order ticket, the review and change order sheets and the Convert sheet
+  each show **Paper** (blue) or **Live** (red) in their header, and the account card in the sidebar says
+  "Live · Connected" or "Paper · Connected". IBKR paper account IDs start with D.
 * **Review before sending.** Every order is previewed with IBKR's what-if check first (cost,
   commission, margin), then shown on a confirmation sheet. Placing it needs a single-use
   confirmation token from that preview, valid for 2 minutes and only for exactly that order, so a

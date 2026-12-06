@@ -15,7 +15,7 @@ function connectionText(health, login) {
 
 function Sidebar({ page, onNavigate, watchlistId, onOpenWatchlist, onWatchlistDeleted, health, login, trading, username, savedMode, onOpenSettings, onReconnect, onSignOut }) {
   const connection = connectionText(health, login)
-  // Paper or live: from the connected account (toolbar badge), else the mode last signed in with
+  // Paper or live: from the connected account (trading status), else the mode last signed in with
   const kind = trading && trading.account !== 'unknown' ? trading.account : IN_APP ? savedMode : null
   const mode = kind === 'live' ? 'Live' : kind === 'paper' ? 'Paper' : null
   const signedIn = ['signed_in', 'session_ended'].includes(login?.state)

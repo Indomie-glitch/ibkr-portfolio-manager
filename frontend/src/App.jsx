@@ -299,7 +299,7 @@ function App() {
   const { holdings } = useMemo(() => buildHoldings(positions, quotes, account), [positions, quotes, account])
   const updated = updatedAt ? `Updated ${formatTime(updatedAt)}` : 'Loading…'
   let subtitle =
-    page === 'overview' ? `${updated} · Prices delayed 15 min` : `${holdings.length} holdings · ${updated}`
+    page === 'overview' ? updated : `${holdings.length} holdings · ${updated}`
   if (connection === 'disconnected') subtitle = 'Waiting for IB Gateway…'
   if (connection === 'not_answering') subtitle = 'IBKR isn’t answering'
   if (connection === 'offline') subtitle = 'Waiting for the backend…'
@@ -312,7 +312,7 @@ function App() {
     subtitle = pageSubtitle({ name: connectionsStock.name ?? connectionsStock.symbol, market: marketOf(connectionsStock) }, connectionSummary)
   }
   if (page === 'person' && (connected || sessionEnded)) subtitle = 'Board and executive roles across listed companies'
-  // The Risk page uses daily closes, not the delayed quotes
+  // The Risk page uses daily closes, not the quotes
   if (page === 'risk' && connected) {
     const stocks = holdings.filter((h) => h.sec_type === 'STK').length
     subtitle = riskSubtitle(riskState?.meta, stocks, riskState?.failed)
@@ -385,7 +385,6 @@ function App() {
                 setLoading(true)
                 load()
               }}
-              trading={connected ? trading : null}
               listKey={listKey}
               back={
                 page === 'connections' && connectionsStock
