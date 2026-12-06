@@ -41,6 +41,7 @@ Interactive Brokers is a powerful broker, but its native interface is dense and 
 * Price chart per holding (1D to All) with your average cost marked and the return for the selected range
 * Stock detail sections you can expand or collapse (remembered): key statistics, company profile, news, and total return vs the ASX 200 or S&P 500 over YTD, 1, 3 and 5 years
 * System, light, dark or Terminal (near-black) appearance
+* Mac app look: a transparent window on the native macOS material (Liquid Glass on macOS 26 and newer, sidebar vibrancy before) behind the sidebar, a glass toolbar that content scrolls under, and glass sheets and menus over a dimmed, blurred page; solid backgrounds when macOS Reduce transparency is on. The browser version uses a CSS blur instead. Tables, charts and the stock detail stay solid
 * Adjustable text size (Small to Larger, also ⌘+ / ⌘− / ⌘0 in the Mac app) and trackpad pinch to zoom
 * Refreshes every 60 seconds, and recovers on its own if IB Gateway disconnects and comes back
 

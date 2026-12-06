@@ -21,7 +21,9 @@ tauri-build = { version = "2.7.3", features = [] }
 serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
-tauri = { version = "2.12.4", features = [] }
+# macos-private-api: a transparent window on macOS, for the native glass material (glass.rs). Fine for a
+# DMG download; the Mac App Store would reject it.
+tauri = { version = "2.12.4", features = ["macos-private-api"] }
 tauri-plugin-log = "2"
 libc = "0.2"
 tauri-plugin-updater = "2"
@@ -32,6 +34,8 @@ tauri-plugin-opener = "2"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", features = ["std", "objc2-core-foundation", "NSButton", "NSControl", "NSResponder", "NSView", "NSWindow"] }
 objc2-core-foundation = { version = "0.3", features = ["CFCGTypes"] }
+# Native window material: Liquid Glass on macOS 26+, sidebar vibrancy before (glass.rs); the version Tauri uses
+window-vibrancy = "0.8"
 # Touch ID or the Mac password before allowing borrowing (borrowing.rs)
 objc2-local-authentication = { version = "0.3", features = ["std", "block2", "LAContext", "LAError"] }
 objc2-foundation = { version = "0.3", features = ["std", "NSString", "NSError"] }
