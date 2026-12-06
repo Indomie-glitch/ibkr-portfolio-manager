@@ -279,7 +279,7 @@ flowchart TB
 
     subgraph lib["lib/ + hooks/"]
         api["lib/api.js<br/>every backend call"]
-        helpers["lib/format.js, holdings.js,<br/>summaryDiff.js, summarySections.js,<br/>lotCards.js, listPanes.js,<br/>watchlists.js (localStorage store),<br/>orderTicket.js (ticket maths),<br/>exchange.js (conversion maths)"]
+        helpers["lib/format.js, holdings.js,<br/>summaryDiff.js, summarySections.js,<br/>lotCards.js, listPanes.js,<br/>watchlists.js (localStorage store),<br/>orderTicket.js (ticket maths),<br/>exchange.js (conversion maths),<br/>g2.js (continuous corners where<br/>CSS corner-shape is missing)"]
         riskhelpers["lib/riskData.js (one GET /risk<br/>shared by every panel),<br/>riskLayout.js, riskFormat.js,<br/>riskExplainers.js (ⓘ copy)"]
         conhelpers["lib/connections.js (map layout,<br/>filters, tooltips; pure),<br/>connectionsPage.js (inspector, list,<br/>find; pure), connectionTexts.js (ⓘ),<br/>stockNav.js (open a stock or person),<br/>hooks/useConnections.js (data + map),<br/>personPage.js (person page; pure),<br/>personTexts.js (ⓘ)"]
         hooks["hooks/useFetch, useLogin,<br/>useResizableWidth, useStockDrop,<br/>usePrices, useStockSearch,<br/>useMenu, appearance, textSize"]

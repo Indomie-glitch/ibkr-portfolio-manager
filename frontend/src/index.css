@@ -1,5 +1,10 @@
 /* Colours, type and spacing come from the Figma design (see the Design section in CLAUDE.md). */
 :root {
+  /* One radius scale for every card, panel, sheet, menu, tile, button and pill (#172, G2 corners) */
+  --r-1: 6px;
+  --r-2: 10px;
+  --r-3: 14px;
+  --r-4: 20px;
   /* Account card and menu (Figma 44:904), Settings sheet (Figma 45:558) */
   --account-card: rgba(0, 0, 0, 0.06);
   --account-gear: rgba(0, 0, 0, 0.05);
@@ -325,7 +330,7 @@ p {
   height: 100%;
   padding: 10px;
   border: 1px solid var(--sidebar-border);
-  border-radius: 16px;
+  border-radius: var(--r-3);
   background: var(--sidebar);
 }
 
@@ -343,7 +348,7 @@ p {
   width: 100%;
   padding: 7px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r-1);
   background: none;
   font-size: 13px;
   text-align: left;
@@ -381,6 +386,7 @@ p {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--text-3);
 }
 
@@ -419,6 +425,7 @@ p {
   gap: 6px;
   padding: 5px 10px;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--warning-bg);
   color: var(--warning-text);
   font-size: 11px;
@@ -429,6 +436,7 @@ p {
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--warning-dot);
 }
 
@@ -459,6 +467,7 @@ p {
   padding: 7px 14px;
   border: 1px solid var(--button-border);
   border-radius: 999px;
+  corner-shape: round;
   background: var(--button-bg);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   font-size: 13px;
@@ -488,6 +497,7 @@ p {
   padding: 7px 14px;
   border: 0;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--accent);
   color: #fff;
   font-size: 12px;
@@ -509,7 +519,7 @@ p {
 
 .error {
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--error-bg);
   color: var(--error-text);
 }
@@ -535,7 +545,7 @@ p {
   gap: 10px;
   max-width: 440px;
   padding: 32px;
-  border-radius: 14px;
+  border-radius: var(--r-3);
   background: var(--surface-2);
   text-align: center;
 }
@@ -557,7 +567,7 @@ p {
 
 .connection-card code {
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--r-1);
   background: var(--fill);
   font-size: 12px;
 }
@@ -575,6 +585,7 @@ p {
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--text-3);
   animation: pulse 1.6s ease-in-out infinite;
 }
@@ -627,7 +638,7 @@ p {
   flex-direction: column;
   gap: 6px;
   padding: 18px;
-  border-radius: 14px;
+  border-radius: var(--r-3);
   background: var(--surface-2);
 }
 
@@ -657,7 +668,7 @@ p {
 .card {
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--r-3);
 }
 
 .card-header {
@@ -760,7 +771,7 @@ p {
 }
 
 .sort-button:focus-visible {
-  border-radius: 4px;
+  border-radius: var(--r-1);
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -787,7 +798,7 @@ p {
 
 .currency-pill {
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--r-1);
   background: var(--fill);
   color: var(--text-2);
   font-size: 9px;
@@ -822,7 +833,7 @@ p {
   gap: 16px;
   min-width: 260px;
   padding: 20px;
-  border-radius: 14px;
+  border-radius: var(--r-3);
   background: var(--surface-2);
 }
 
@@ -884,6 +895,7 @@ p {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  corner-shape: round;
 }
 
 /* Allocation header with the metric pop-up */
@@ -911,7 +923,7 @@ p {
   appearance: none;
   padding: 4px 23px 4px 8px;
   border: 1px solid var(--button-border);
-  border-radius: 7px;
+  border-radius: var(--r-1);
   background: var(--button-bg);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   color: var(--text);
@@ -979,6 +991,7 @@ p {
   top: 2px;
   height: 10px;
   border-radius: 3px;
+  corner-shape: round;
 }
 
 .bar.gain {
@@ -1067,7 +1080,7 @@ p {
   align-items: center;
   gap: 6px;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: var(--r-1);
   background: var(--fill-subtle);
   color: var(--text-3);
 }
@@ -1095,7 +1108,7 @@ p {
   display: flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 8px;
+  border-radius: var(--r-1);
   background: var(--fill);
 }
 
@@ -1103,7 +1116,7 @@ p {
   flex: 1;
   padding: 4px 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: none;
   color: var(--text-2);
   font-size: 12px;
@@ -1142,7 +1155,7 @@ p {
   width: 100%;
   padding: 9px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-2);
   background: none;
   text-align: left;
   cursor: pointer;
@@ -1187,7 +1200,7 @@ p {
 .change-pill {
   width: 62px;
   padding: 2px 6px;
-  border-radius: 5px;
+  border-radius: var(--r-1);
   background: var(--text-3);
   color: #fff;
   font-size: 11px;
@@ -1222,6 +1235,7 @@ p {
   width: 6px;
   height: 44px;
   border-radius: 3px;
+  corner-shape: round;
   background: var(--handle);
   transform: translateY(-50%);
 }
@@ -1303,7 +1317,7 @@ p {
   overflow: hidden;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--r-3);
 }
 
 .chart {
@@ -1334,7 +1348,7 @@ p {
   position: absolute;
   top: 0;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--button-bg);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
   font-size: 11px;
@@ -1413,7 +1427,7 @@ p {
   flex-direction: column;
   gap: 3px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--surface-2);
 }
 
@@ -1486,7 +1500,7 @@ p {
 }
 
 .disclosure-toggle:focus-visible {
-  border-radius: 6px;
+  border-radius: var(--r-1);
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -1543,7 +1557,7 @@ p {
 .skeleton-line {
   display: block;
   height: 8px;
-  border-radius: 4px;
+  border-radius: var(--r-1);
   background: var(--fill);
 }
 
@@ -1645,7 +1659,7 @@ p {
 .ai-summary-card {
   padding: 18px 20px;
   border: 1px solid var(--accent-border);
-  border-radius: 14px;
+  border-radius: var(--r-3);
   background: var(--accent-tint);
 }
 
@@ -1663,7 +1677,7 @@ p {
 .ai-banner {
   margin-bottom: 14px;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--r-1);
   background: var(--warning-bg);
   color: var(--warning-text);
   font-size: 12px;
@@ -1699,6 +1713,7 @@ p {
 .ai-status {
   padding: 1px 7px;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--fill);
   color: var(--text-2);
   font-size: 10px;
@@ -1742,6 +1757,7 @@ p {
   padding: 0 6px;
   border: 0;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--fill);
   color: var(--text-2);
   font: inherit;
@@ -1774,6 +1790,7 @@ button.ai-source:hover {
 .ai-flag {
   padding: 0 6px;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--warning-bg);
   color: var(--warning-text);
   font-size: 10px;
@@ -1851,7 +1868,7 @@ button.ai-source:hover {
   width: 270px;
   padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-2);
   background: var(--bg);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
 }
@@ -1878,7 +1895,7 @@ button.ai-source:hover {
   width: 100%;
   padding: 6px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: none;
   color: var(--text);
   font: inherit;
@@ -1905,6 +1922,7 @@ button.ai-source:hover {
   margin-left: auto;
   padding: 0 6px;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--fill);
   color: var(--text-2);
   font-size: 10px;
@@ -1952,7 +1970,7 @@ button.ai-source:hover {
 .compare-data-grid > div {
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-2);
   background: var(--bg);
 }
 
@@ -2022,6 +2040,7 @@ button.ai-source:hover {
 .ai-mark {
   padding: 0 6px;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--fill);
   font-size: 10px;
   font-weight: 600;
@@ -2086,7 +2105,7 @@ button.ai-source:hover {
 .settings-group {
   overflow: hidden;
   border: 1px solid var(--group-border);
-  border-radius: 10px;
+  border-radius: var(--r-2);
   background: var(--settings-group);
 }
 
@@ -2156,6 +2175,7 @@ button.ai-source:hover {
   padding: 4px 12px;
   border: 0;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--fill);
   color: var(--text);
   font: inherit;
@@ -2179,7 +2199,7 @@ button.ai-source:hover {
   height: 26px;
   padding: 4px 8px;
   border: 1px solid var(--field-border);
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--bg);
   color: var(--text);
   font: inherit;
@@ -2219,6 +2239,7 @@ button.ai-source:hover {
   padding: 0;
   border: 0;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--toggle-off);
   cursor: pointer;
   transition: background 0.15s;
@@ -2235,6 +2256,7 @@ button.ai-source:hover {
   width: 16px;
   height: 16px;
   border-radius: 50%;
+  corner-shape: round;
   background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   transition: transform 0.15s;
@@ -2255,7 +2277,7 @@ button.ai-source:hover {
 .settings-popup select {
   padding: 4px 28px 4px 10px;
   border: 1px solid var(--field-border);
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--bg);
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
   color: var(--text);
@@ -2356,6 +2378,7 @@ button.ai-source:hover {
   width: 80px;
   height: 80px;
   border-radius: 40px;
+  corner-shape: round;
   background: var(--accent-skeleton);
   color: var(--accent);
 }
@@ -2421,6 +2444,7 @@ button.ai-source:hover {
   padding: 6px 18px;
   border: 0;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--fill);
   color: var(--text);
   font: inherit;
@@ -2464,7 +2488,7 @@ button.ai-source:hover {
   width: 100%;
   margin: 0;
   padding: 16px 18px;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--surface-2);
   list-style: none;
 }
@@ -2482,7 +2506,7 @@ button.ai-source:hover {
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--accent-skeleton);
   color: var(--accent);
   font-size: 12px;
@@ -2510,7 +2534,7 @@ button.ai-source:hover {
   gap: 8px;
   width: 100%;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--surface-2);
 }
 
@@ -2544,6 +2568,7 @@ button.ai-source:hover {
   overflow: hidden;
   border: 0;
   border-radius: 3px;
+  corner-shape: round;
   background: var(--track);
   appearance: none;
 }
@@ -2554,6 +2579,7 @@ button.ai-source:hover {
 
 .setup-progress-track::-webkit-progress-value {
   border-radius: 3px;
+  corner-shape: round;
   background: var(--accent);
 }
 
@@ -2590,7 +2616,7 @@ button.ai-source:hover {
 .setup-input {
   padding: 7px 10px;
   border: 1px solid var(--field-border);
-  border-radius: 7px;
+  border-radius: var(--r-1);
   background: var(--bg);
   color: var(--text);
   font: inherit;
@@ -2630,7 +2656,7 @@ button.ai-source:hover {
   align-items: flex-start;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-2);
   background: var(--accent-tint);
   font-size: 12px;
   line-height: 1.4;
@@ -2664,6 +2690,7 @@ button.ai-source:hover {
   gap: 8px;
   padding: 6px 14px;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--surface-2);
   color: var(--text-2);
   font-size: 12px;
@@ -2696,7 +2723,7 @@ button.ai-source:hover {
   max-width: 300px;
   padding: 10px 10px 10px 14px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--r-3);
   background: var(--bg);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
   color: var(--text-2);
@@ -2720,6 +2747,7 @@ button.ai-source:hover {
   padding: 0 4px;
   border: none;
   border-radius: 999px;
+  corner-shape: round;
   background: none;
   color: var(--text-3);
   font-size: 16px;
@@ -2757,7 +2785,7 @@ button.ai-source:hover {
   max-height: calc(100vh / var(--text-zoom, 1) - 32px);
   padding: 20px 20px 16px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--r-3);
   background: var(--bg);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
   color: var(--text);
@@ -2793,7 +2821,7 @@ button.ai-source:hover {
   max-height: 140px;
   padding: 8px 10px;
   overflow-y: auto;
-  border-radius: 8px;
+  border-radius: var(--r-1);
   background: var(--surface-2);
   font-size: 12px;
   line-height: 1.4;
@@ -2833,7 +2861,7 @@ button.ai-source:hover {
   gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--warning-border);
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--warning-bg);
 }
 
@@ -2890,7 +2918,7 @@ button.ai-source:hover {
 }
 
 .news-item:focus-visible {
-  border-radius: 8px;
+  border-radius: var(--r-1);
   outline: 2px solid var(--accent);
 }
 
@@ -2901,7 +2929,7 @@ button.ai-source:hover {
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 10px;
+  border-radius: var(--r-2);
   color: #fff;
   font-size: 17px;
   font-weight: 700;
@@ -2957,7 +2985,7 @@ button.ai-source:hover {
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--surface-2);
 }
 
@@ -2988,6 +3016,7 @@ button.ai-source:hover {
   height: 6px;
   overflow: hidden;
   border-radius: 3px;
+  corner-shape: round;
   background: var(--fill);
 }
 
@@ -2995,6 +3024,7 @@ button.ai-source:hover {
   display: block;
   height: 100%;
   border-radius: 3px;
+  corner-shape: round;
 }
 
 .return-bar.gain {
@@ -3051,7 +3081,7 @@ button.ai-source:hover {
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--surface-2);
 }
 
@@ -3083,6 +3113,7 @@ button.ai-source:hover {
   padding: 7px 18px;
   border: 0;
   border-radius: 999px;
+  corner-shape: round;
   font-size: 13px;
   cursor: pointer;
 }
@@ -3128,7 +3159,7 @@ button.ai-source:hover {
   overflow-y: auto;
   padding: 24px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-3);
   background: var(--bg);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
   color: var(--text);
@@ -3171,7 +3202,7 @@ button.ai-source:hover {
   height: 28px;
   padding: 5px 10px;
   border: 1px solid var(--field-border);
-  border-radius: 7px;
+  border-radius: var(--r-1);
   background: var(--bg);
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
   color: var(--text);
@@ -3228,7 +3259,7 @@ button.ai-source:hover {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--field-border);
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--bg);
   overflow: hidden;
 }
@@ -3269,7 +3300,7 @@ button.ai-source:hover {
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--r-2);
   background: var(--surface-2);
 }
 
@@ -3342,7 +3373,7 @@ button.ai-source:hover {
   align-items: flex-start;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-2);
   background: var(--accent-tint);
   color: var(--accent);
   font-size: 12px;
@@ -3371,6 +3402,7 @@ button.ai-source:hover {
   width: 64px;
   height: 64px;
   border-radius: 32px;
+  corner-shape: round;
 }
 
 .result-icon.ok {
@@ -3447,7 +3479,7 @@ button.ai-source:hover {
 
 .orders-table {
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--r-3);
   background: var(--bg);
   overflow: hidden;
 }
@@ -3535,6 +3567,7 @@ button.ai-source:hover {
 .status-pill {
   padding: 2px 8px;
   border-radius: 999px;
+  corner-shape: round;
   font-size: 11px;
   font-weight: 600;
 }
@@ -3563,6 +3596,7 @@ button.ai-source:hover {
   padding: 4px 12px;
   border: 0;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--fill);
   color: var(--text);
   font-size: 12px;
@@ -3603,7 +3637,7 @@ button.ai-source:hover {
   width: 100%;
   padding: 9px 10px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--account-card);
   color: var(--text);
   font: inherit;
@@ -3625,6 +3659,7 @@ button.ai-source:hover {
   width: 30px;
   height: 30px;
   border-radius: 50%;
+  corner-shape: round;
   background: linear-gradient(90deg, #0a85ff, #5e5ce6);
   color: #fff;
   font-size: 12px;
@@ -3639,6 +3674,7 @@ button.ai-source:hover {
   height: 12px;
   border: 2px solid var(--sidebar);
   border-radius: 50%;
+  corner-shape: round;
   background: var(--text-3);
 }
 
@@ -3686,7 +3722,7 @@ button.ai-source:hover {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--r-1);
   background: var(--account-gear);
   color: var(--text-2);
 }
@@ -3702,7 +3738,7 @@ button.ai-source:hover {
   width: 232px;
   padding: 5px;
   border: 1px solid var(--menu-border);
-  border-radius: 10px;
+  border-radius: var(--r-2);
   background: var(--menu-bg);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
   -webkit-backdrop-filter: blur(20px);
@@ -3738,7 +3774,7 @@ button.ai-source:hover {
   justify-content: space-between;
   padding: 5px 9px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: none;
   color: var(--text);
   font: inherit;
@@ -3784,7 +3820,7 @@ button.ai-source:hover {
   max-height: 100%;
   padding: 22px;
   border: 1px solid var(--sheet-border);
-  border-radius: 26px;
+  border-radius: var(--r-4);
   /* "Liquid Glass" in Figma: a frosted, translucent panel. CSS blur here; see #93's PR for why it
      isn't the native macOS material */
   background: linear-gradient(180deg, var(--sheet-glass-top) 0%, transparent 50%), var(--sheet-glass);
@@ -3811,6 +3847,7 @@ button.ai-source:hover {
   padding: 0;
   border: 0;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--fill);
   color: var(--text-2);
   cursor: pointer;
@@ -3825,6 +3862,7 @@ button.ai-source:hover {
   padding: 5px 14px;
   border: 0;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--accent);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   color: #fff;
@@ -3912,7 +3950,7 @@ button.ai-source:hover {
   display: flex;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--r-1);
   background: none;
   color: var(--text-3);
   cursor: pointer;
@@ -3957,7 +3995,7 @@ button.ai-source:hover {
   min-width: 0;
   padding: 3px 5px;
   border: 2px solid var(--accent);
-  border-radius: 5px;
+  border-radius: var(--r-1);
   outline: none;
   background: var(--bg);
   box-shadow: 0 0 0 3px var(--focus-ring);
@@ -3975,7 +4013,7 @@ button.ai-source:hover {
   width: 240px;
   padding: 5px;
   border: 1px solid var(--menu-border);
-  border-radius: 10px;
+  border-radius: var(--r-2);
   outline: none;
   background: var(--menu-bg);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
@@ -4006,7 +4044,7 @@ button.ai-source:hover {
   gap: 6px;
   padding: 5px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: none;
   color: var(--text);
   font: inherit;
@@ -4086,7 +4124,7 @@ button.ai-source:hover {
   padding: 6px;
   overflow-y: auto;
   border: 1px solid var(--menu-border);
-  border-radius: 10px;
+  border-radius: var(--r-2);
   background: var(--menu-bg);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
   -webkit-backdrop-filter: blur(20px);
@@ -4098,7 +4136,7 @@ button.ai-source:hover {
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: var(--r-1);
 }
 
 .add-stock-result:hover {
@@ -4134,6 +4172,7 @@ button.ai-source:hover {
   padding: 4px 10px;
   border: 0;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--selected);
   color: var(--accent);
   font: inherit;
@@ -4175,6 +4214,7 @@ button.ai-source:hover {
   width: 72px;
   height: 72px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--selected);
   color: var(--accent);
 }
@@ -4220,7 +4260,7 @@ button.ai-source:hover {
   padding: 8px 12px;
   background: var(--risk-surface);
   border: 1px solid var(--risk-border);
-  border-radius: 8px;
+  border-radius: var(--r-1);
 }
 
 .risk-bar-label,
@@ -4248,7 +4288,7 @@ button.ai-source:hover {
 .risk-period-key {
   padding: 4px 10px;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--r-1);
   background: var(--risk-key);
   color: var(--text-2);
   font-family: var(--mono);
@@ -4277,7 +4317,7 @@ button.ai-source:hover {
 
 .risk-page-error {
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: var(--r-1);
   background: var(--warning-bg);
   color: var(--text);
   font-size: 12px;
@@ -4299,7 +4339,7 @@ button.ai-source:hover {
   padding: 12px 14px;
   background: var(--risk-surface);
   border: 1px solid var(--risk-border);
-  border-radius: 10px;
+  border-radius: var(--r-2);
 }
 
 .risk-tile p {
@@ -4345,6 +4385,7 @@ button.ai-source:hover {
   padding: 0;
   border: none;
   border-radius: 50%;
+  corner-shape: round;
   background: none;
   color: var(--text-2);
   cursor: pointer;
@@ -4365,7 +4406,7 @@ button.ai-source:hover {
   padding: 16px 16px 14px;
   background: var(--risk-pop-bg);
   border: 1px solid var(--risk-pop-border);
-  border-radius: 12px;
+  border-radius: var(--r-2);
   box-shadow: var(--risk-pop-shadow);
 }
 
@@ -4430,7 +4471,7 @@ button.ai-source:hover {
   padding: 14px 16px 16px;
   background: var(--risk-surface);
   border: 1px solid var(--risk-border);
-  border-radius: 10px;
+  border-radius: var(--r-2);
 }
 
 .risk-panel-header {
@@ -4443,7 +4484,7 @@ button.ai-source:hover {
 .risk-code {
   flex-shrink: 0;
   padding: 2px 5px;
-  border-radius: 4px;
+  border-radius: var(--r-1);
   background: var(--risk-tag-bg);
   color: var(--risk-amber);
   font-family: var(--mono);
@@ -4549,6 +4590,7 @@ button.ai-source:hover {
   height: 6px;
   overflow: hidden;
   border-radius: 3px;
+  corner-shape: round;
   background: var(--risk-track);
 }
 
@@ -4556,6 +4598,7 @@ button.ai-source:hover {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 3px;
+  corner-shape: round;
 }
 
 .risk-bar-fill.vol {
@@ -4567,7 +4610,7 @@ button.ai-source:hover {
   gap: 10px;
   align-items: center;
   padding: 8px;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--risk-highlight);
 }
 
@@ -4612,6 +4655,7 @@ button.ai-source:hover {
 .risk-bar.thin .risk-bar-fill {
   height: 5px;
   border-radius: 2px;
+  corner-shape: round;
 }
 
 .risk-bar-fill.money,
@@ -4647,6 +4691,7 @@ button.ai-source:hover {
   width: 10px;
   height: 4px;
   border-radius: 2px;
+  corner-shape: round;
 }
 
 .risk-kpis {
@@ -4691,7 +4736,7 @@ button.ai-source:hover {
   align-items: center;
   padding: 6px 10px;
   border: 1px solid var(--warning-border);
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--risk-warning-bg);
   font-size: 11.5px;
   font-weight: 500;
@@ -4725,6 +4770,7 @@ button.ai-source:hover {
   flex-basis: 0;
   min-width: 3px;
   border-radius: 3px;
+  corner-shape: round;
 }
 
 .risk-split-legend {
@@ -4744,6 +4790,7 @@ button.ai-source:hover {
   width: 8px;
   height: 8px;
   border-radius: 2px;
+  corner-shape: round;
 }
 
 .risk-split-name {
@@ -4866,7 +4913,7 @@ button.ai-source:hover {
   justify-content: center;
   height: 40px;
   border: 1.5px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--r-1);
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 500;
@@ -4887,6 +4934,7 @@ button.ai-source:hover {
   aspect-ratio: 1;
   border-width: 1px;
   border-radius: 1px;
+  corner-shape: round;
 }
 
 .risk-groups-line {
@@ -4913,7 +4961,7 @@ button.ai-source:hover {
   width: 240px;
   padding: 10px 12px;
   border: 1px solid var(--risk-pop-border);
-  border-radius: 8px;
+  border-radius: var(--r-1);
   background: var(--risk-tooltip-bg);
   box-shadow: 0 8px 24px var(--risk-tooltip-shadow);
   font-size: 11px;
@@ -4946,6 +4994,7 @@ button.ai-source:hover {
   max-width: 50%;
   height: 6px;
   border-radius: 3px;
+  corner-shape: round;
   background: linear-gradient(to right, var(--accent), var(--risk-key) 50%, var(--risk-key-on));
 }
 
@@ -4961,7 +5010,7 @@ button.ai-source:hover {
   gap: 3px;
   min-width: 0;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--risk-key);
 }
 
@@ -5051,6 +5100,7 @@ button.ai-source:hover {
 .risk-bar.wide .risk-bar-fill {
   height: 10px;
   border-radius: 2px;
+  corner-shape: round;
 }
 
 .risk-bar-fill.muted {
@@ -5095,6 +5145,7 @@ button.ai-source:hover {
   justify-content: center;
   height: 24px;
   border-radius: 3px;
+  corner-shape: round;
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 500;
@@ -5134,7 +5185,7 @@ button.ai-source:hover {
   flex-direction: column;
   gap: 3px;
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--risk-key);
   font-size: 11.5px;
 }
@@ -5171,6 +5222,7 @@ button.ai-source:hover {
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  corner-shape: round;
 }
 
 .risk-severity.high {
@@ -5247,7 +5299,7 @@ button.ai-source:hover {
   margin: 0 -6px;
   padding-right: 6px;
   padding-left: 6px;
-  border-radius: 4px;
+  border-radius: var(--r-1);
   background: var(--risk-highlight);
 }
 
@@ -5366,7 +5418,7 @@ button.ai-source:hover {
   justify-content: space-between;
   gap: 16px;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--surface-2);
   color: var(--text-2);
   font-size: 13px;
@@ -5380,7 +5432,7 @@ button.ai-source:hover {
 .borrow-warning {
   margin: 0;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--loss-badge-bg);
   color: var(--loss);
   font-size: 13px;
@@ -5439,7 +5491,7 @@ button.ai-source:hover {
 .con-mine-key {
   padding: 4px 10px;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--r-1);
   background: var(--risk-key);
   color: var(--text-2);
   font-family: var(--mono);
@@ -5459,7 +5511,7 @@ button.ai-source:hover {
   aspect-ratio: 786 / 440;
   background: var(--con-map-bg);
   border: 1px solid var(--con-map-border);
-  border-radius: 8px;
+  border-radius: var(--r-1);
   touch-action: none;
 }
 
@@ -5648,7 +5700,7 @@ button.ai-source:hover {
   gap: 5px;
   padding: 11px 13px;
   background: var(--risk-tooltip-bg);
-  border-radius: 8px;
+  border-radius: var(--r-1);
   box-shadow: 0 8px 24px var(--risk-tooltip-shadow);
   pointer-events: none;
 }
@@ -5715,12 +5767,13 @@ button.ai-source:hover {
 
 .con-swatch.mine {
   border-radius: 3px;
+  corner-shape: round;
   background: var(--risk-key-on);
 }
 
 .con-swatch.self {
   border: 1.5px solid var(--accent);
-  border-radius: 5px;
+  border-radius: var(--r-1);
 }
 
 .con-swatch.line {
@@ -5754,7 +5807,7 @@ button.ai-source:hover {
   align-items: center;
   padding: 5px 10px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--risk-key);
   color: var(--text-2);
   font-size: 12px;
@@ -5788,7 +5841,7 @@ button.ai-source:hover {
   gap: 6px;
   align-items: center;
   padding: 3px 10px;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--risk-key);
   color: var(--text-2);
   font-size: 12px;
@@ -5869,6 +5922,7 @@ button.ai-source:hover {
   height: 56px;
   border: 2px solid var(--con-node-border);
   border-radius: 50%;
+  corner-shape: round;
   background: var(--con-node);
   color: var(--text);
   font-size: 18px;
@@ -5876,7 +5930,7 @@ button.ai-source:hover {
 }
 
 .con-photo.square {
-  border-radius: 12px;
+  border-radius: var(--r-2);
   font-family: var(--mono);
   font-size: 13px;
 }
@@ -5957,7 +6011,7 @@ button.ai-source:hover {
   align-items: center;
   min-height: 30px;
   padding: 5px 6px;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   font-size: 11px;
 }
 
@@ -5999,7 +6053,7 @@ button.ai-source:hover {
   max-width: 82px;
   overflow: hidden;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--r-1);
   background: var(--risk-key);
   color: var(--text-2);
   font-family: var(--mono);
@@ -6029,7 +6083,7 @@ button.ai-source:hover {
 .con-primary {
   padding: 6px 12px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--accent);
   color: #fff;
   font-size: 12px;
@@ -6054,7 +6108,7 @@ button.ai-source:hover {
   align-items: center;
   min-height: 30px;
   padding: 5px 6px;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   font-size: 11px;
   cursor: pointer;
 }
@@ -6181,7 +6235,7 @@ button.ai-source:hover {
   overflow: hidden;
   background: var(--risk-surface);
   border: 1px solid var(--risk-border);
-  border-radius: 6px;
+  border-radius: var(--r-1);
 }
 
 .con-zoom button {
@@ -6214,7 +6268,7 @@ button.ai-source:hover {
   max-width: 100%;
   max-height: 100%;
   border: 1px solid var(--sheet-border);
-  border-radius: 26px;
+  border-radius: var(--r-4);
   background: var(--pipeline-sheet);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   -webkit-backdrop-filter: blur(20px);
@@ -6246,7 +6300,7 @@ button.ai-source:hover {
 .pipeline-button {
   padding: 6px 13px;
   border: 1px solid var(--risk-border);
-  border-radius: 7px;
+  border-radius: var(--r-1);
   background: var(--risk-key);
   color: var(--text);
   font: inherit;
@@ -6281,7 +6335,7 @@ button.ai-source:hover {
   flex-shrink: 0;
   align-items: center;
   gap: 5px;
-  border-radius: 4px;
+  border-radius: var(--r-1);
   font-family: var(--mono);
   font-size: 10.5px;
   font-weight: 500;
@@ -6291,7 +6345,7 @@ button.ai-source:hover {
 .pipeline-status-pill {
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 11px;
+  border-radius: var(--r-2);
   font-family: inherit;
   font-size: 11px;
 }
@@ -6304,6 +6358,7 @@ button.ai-source:hover {
   width: 7px;
   height: 7px;
   border-radius: 50%;
+  corner-shape: round;
   background: currentColor;
 }
 
@@ -6375,7 +6430,7 @@ button.ai-source:hover {
   min-height: 28px;
   padding: 5px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: none;
   color: inherit;
   font: inherit;
@@ -6484,7 +6539,7 @@ button.ai-source:hover {
   align-self: flex-start;
   padding: 5px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: none;
   color: var(--accent);
   font: inherit;
@@ -6502,7 +6557,7 @@ button.ai-source:hover {
   gap: 4px;
   margin: 2px 6px 6px 64px;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--risk-key);
   font-size: 11px;
 }
@@ -6562,7 +6617,7 @@ button.ai-source:hover {
   height: 245px;
   padding: 10px 12px;
   overflow-y: auto;
-  border-radius: 7px;
+  border-radius: var(--r-1);
   background: var(--pipeline-log);
   font-family: var(--mono);
   font-size: 10.5px;
@@ -6670,7 +6725,7 @@ button.ai-source:hover {
   margin: 18px auto 10px;
   padding: 22px 26px;
   border: 1px solid var(--risk-border);
-  border-radius: 14px;
+  border-radius: var(--r-3);
   background: var(--risk-surface);
   font-size: 13px;
   line-height: 1.5;
@@ -6730,7 +6785,7 @@ button.ai-source:hover {
 
 .con-secondary {
   padding: 6px 12px;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: var(--risk-key);
   color: var(--text);
   font-size: 12px;
@@ -6757,7 +6812,7 @@ button.ai-source:hover {
 .person-photo {
   width: 120px;
   height: 140px;
-  border-radius: 14px;
+  border-radius: var(--r-3);
   background: var(--con-node);
   object-fit: cover;
 }
@@ -6808,7 +6863,7 @@ button.ai-source:hover {
 
 .person-badge {
   padding: 3px 7px;
-  border-radius: 4px;
+  border-radius: var(--r-1);
   background: var(--risk-tag-bg);
   color: var(--risk-amber);
   font-family: var(--mono);
@@ -6914,7 +6969,7 @@ button.ai-source:hover {
   min-height: 30px;
   padding: 5px 6px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background: none;
   color: var(--text);
   font: inherit;
@@ -7016,6 +7071,7 @@ button.ai-source:hover {
   .person-panels {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
 /* ---------- Exchange page and Convert sheet (#332) ---------- */
 
@@ -7046,4 +7102,25 @@ button.ai-source:hover {
 
 .convert-sheet .form-row-note .link-button {
   font-size: 11px;
+}
+
+/* ---------- Continuous (G2) corners (#172) ----------
+   Native where the web view has corner-shape: borders, shadows and focus rings follow it. Elements that
+   must stay circles or pills say corner-shape: round next to their radius. */
+@supports (corner-shape: squircle) {
+  *,
+  *::before,
+  *::after {
+    corner-shape: squircle;
+  }
+  /* the circle / pill rules above are more specific than this and set round */
+}
+
+/* Where it isn't (the Mac app's WKWebView today), lib/g2.js draws flat surfaces itself: the clip and the
+   border stroke come from the helper; the element's own border is made transparent. */
+.g2-path {
+  clip-path: var(--g2-clip);
+  background-image: var(--g2-stroke);
+  background-origin: border-box;
+  background-repeat: no-repeat;
 }
