@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { cancelOrder, fetchOrders, watchOrders } from '../lib/api.js'
 import { formatMoney, formatNumber } from '../lib/format.js'
+import { conversionRow, formatRate } from '../lib/exchange.js'
 
 const TYPE_WORDS = { LMT: 'Limit', MKT: 'Market' }
 const TIF_WORDS = { DAY: 'Day', GTC: 'GTC' }
@@ -23,11 +24,13 @@ function OrderRow({ order, canTrade, tradeReason, onModify, onCancel, cancelling
   const open = WORKING.has(order.status)
   const price = order.status === 'Filled' ? order.avg_fill_price : order.limit_price
   const type = [TYPE_WORDS[order.order_type] ?? order.order_type, TIF_WORDS[order.tif] ?? order.tif].filter(Boolean).join(' · ')
+  // A currency conversion (#332): "AUD → USD", the amount in the pair's first currency, a rate
+  const conversion = conversionRow(order)
   return (
     <div className="orders-row" role="row">
       <div className="orders-symbol" role="cell">
-        <span className="holding-symbol">{order.symbol}</span>
-        {order.name && <span className="company">{order.name}</span>}
+        <span className="holding-symbol">{conversion?.title ?? order.symbol}</span>
+        {(conversion?.name ?? order.name) && <span className="company">{conversion?.name ?? order.name}</span>}
       </div>
       <span
         className="orders-placed"
@@ -40,13 +43,13 @@ function OrderRow({ order, canTrade, tradeReason, onModify, onCancel, cancelling
         <span className={`status-pill ${order.action === 'BUY' ? 'gain' : 'loss'}`}>{order.action === 'BUY' ? 'Buy' : 'Sell'}</span>
       </span>
       <span className="orders-qty num" role="cell">
-        {formatNumber(order.status === 'Filled' ? order.filled : order.quantity, 0)}
+        {conversion ? conversion.quantity : formatNumber(order.status === 'Filled' ? order.filled : order.quantity, 0)}
       </span>
       <span className="orders-type" role="cell">
         {type || '—'}
       </span>
       <span className="orders-price num" role="cell">
-        {order.order_type === 'MKT' && order.status !== 'Filled' ? 'Market' : formatMoney(price, order.currency)}
+        {order.order_type === 'MKT' && order.status !== 'Filled' ? 'Market' : conversion ? formatRate(price) : formatMoney(price, order.currency)}
       </span>
       <span className="orders-status" role="cell">
         <span className={`status-pill ${pill.tone}`}>{pill.label}</span>
@@ -58,8 +61,8 @@ function OrderRow({ order, canTrade, tradeReason, onModify, onCancel, cancelling
             <button
               type="button"
               className="small-button"
-              disabled={!canTrade || !['LMT', 'MKT'].includes(order.order_type)}
-              title={canTrade ? undefined : tradeReason}
+              disabled={!canTrade || Boolean(conversion) || !['LMT', 'MKT'].includes(order.order_type)}
+              title={conversion ? 'Cancel it and convert again on Exchange to change it' : canTrade ? undefined : tradeReason}
               onClick={() => onModify(order)}
             >
               Modify

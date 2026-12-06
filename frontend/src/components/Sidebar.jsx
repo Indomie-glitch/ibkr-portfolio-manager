@@ -1,4 +1,4 @@
-import { GridIcon, ListIcon, OrdersIcon, RiskIcon, SearchIcon } from './icons.jsx'
+import { ExchangeIcon, GridIcon, ListIcon, OrdersIcon, RiskIcon, SearchIcon } from './icons.jsx'
 import { IN_APP } from '../lib/api.js'
 import AccountCard from './AccountCard.jsx'
 import SidebarWatchlists from './SidebarWatchlists.jsx'
@@ -65,6 +65,14 @@ function Sidebar({ page, onNavigate, watchlistId, onOpenWatchlist, onWatchlistDe
           onClick={() => onNavigate('markets')}
         >
           <SearchIcon /> Markets
+        </button>
+        <button
+          type="button"
+          className={`sidebar-item ${page === 'exchange' ? 'active' : ''}`}
+          aria-current={page === 'exchange' ? 'page' : undefined}
+          onClick={() => onNavigate('exchange')}
+        >
+          <ExchangeIcon /> Exchange
         </button>
         <button
           type="button"

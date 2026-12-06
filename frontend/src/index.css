@@ -6720,3 +6720,34 @@ button.ai-source:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---------- Exchange page and Convert sheet (#332) ---------- */
+
+/* Your base currency's cash row and currencies without a rate can't be opened */
+.holding-item:disabled {
+  color: inherit;
+  cursor: default;
+}
+
+.holding-item:disabled:hover {
+  background: none;
+}
+
+.convert-swap {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 0;
+}
+
+/* The order ticket's "Convert AUD to USD" under the borrowing problem */
+.convert-shortfall {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.convert-sheet .form-row-note .link-button {
+  font-size: 11px;
+}

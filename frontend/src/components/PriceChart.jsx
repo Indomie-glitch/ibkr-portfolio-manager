@@ -36,7 +36,8 @@ function formatTooltipTime(time, range) {
   return date
 }
 
-function PriceChart({ bars, range, avgCost, currency, loading, error }) {
+// formatValue: how the hover shows a close (money by default; the Exchange page shows rates)
+function PriceChart({ bars, range, avgCost, currency, loading, error, formatValue = (v) => formatMoney(v, currency) }) {
   const [ref, width] = useWidth()
   const [hover, setHover] = useState(null)
 
@@ -105,7 +106,7 @@ function PriceChart({ bars, range, avgCost, currency, loading, error }) {
             className="chart-tooltip"
             style={{ left: Math.min(width - 60, Math.max(60, x(hover))) }}
           >
-            <strong className="num">{formatMoney(bars[hover].close, currency)}</strong>{' '}
+            <strong className="num">{formatValue(bars[hover].close)}</strong>{' '}
             <span>{formatTooltipTime(bars[hover].time, range)}</span>
           </div>
         )}

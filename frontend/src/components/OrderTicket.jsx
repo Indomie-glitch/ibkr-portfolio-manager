@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { previewOrder } from '../lib/api.js'
 import { formatMoney, prefixFor } from '../lib/format.js'
 import { amountPrice, commissionText, estimates, orderFrom, parseMoney, sharesForAmount, stepShares, switchOrderBy } from '../lib/orderTicket.js'
+import { convertLabel, shortfallConversion } from '../lib/exchange.js'
 import { ChevronsIcon, StepDownIcon, StepUpIcon } from './icons.jsx'
 
 // Ask IBKR for a new estimate once typing pauses
@@ -19,7 +20,8 @@ function Line({ label, value, total = false }) {
 // The order ticket sheet (Figma "M6 / 2 Order ticket"). Nothing is sent from here: Review Order
 // hands the preview (with its confirmation token) to the confirmation sheet.
 // existing: an open order being changed (side and type stay; quantity and limit price can change)
-function OrderTicket({ stock, side, existing = null, trading, account, onClose, onReview, hidden = false, previewNonce = 0 }) {
+// onConvert({ from, to, amount, amountIn, roundUp }): open Exchange to convert a shortfall (#332)
+function OrderTicket({ stock, side, existing = null, trading, account, onClose, onReview, hidden = false, previewNonce = 0, onConvert }) {
   const [form, setForm] = useState(() =>
     existing
       ? {
@@ -94,6 +96,8 @@ function OrderTicket({ stock, side, existing = null, trading, account, onClose, 
   const amountProblem = byAmount ? parseMoney(form.amount).problem : null
   const problems = [...inputProblems.filter((p) => p !== amountProblem), ...(data?.problems ?? [])]
   const canReview = Boolean(data?.can_submit && data.confirmation_token && onReview)
+  // The account has cash, just not in this currency: offer to convert the shortfall
+  const shortfall = shortfallConversion(data?.borrow, data?.base_currency)
 
   return (
     <div className="sheet-backdrop" hidden={hidden} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -262,6 +266,15 @@ function OrderTicket({ stock, side, existing = null, trading, account, onClose, 
           <p className="borrow-warning" role="alert">
             {data.borrow.message}
           </p>
+        )}
+
+        {shortfall && onConvert && (
+          <div className="convert-shortfall">
+            <button type="button" className="pill-button secondary" onClick={() => onConvert(shortfall)}>
+              {convertLabel(shortfall.from, shortfall.to)}
+            </button>
+            <span>Opens Exchange with the {formatMoney(shortfall.amount, shortfall.to)} this order is short.</span>
+          </div>
         )}
 
         <p className="sheet-note">

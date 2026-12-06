@@ -245,6 +245,10 @@ flowchart TB
     App --> Overview["pages/Overview.jsx"]
     App --> Positions["pages/Positions.jsx"]
     App --> Markets["pages/Markets.jsx"]
+    App --> Exchange["pages/Exchange.jsx<br/>cash per currency, rates,<br/>rate chart, What you hold"]
+    Exchange --> Convert["ConvertSheet.jsx<br/>from / to, amount, rate, fee,<br/>balances before and after"] --> Confirm
+    Exchange --> PriceChart
+    Ticket -.->|"Convert AUD to USD<br/>(shortfall)"| Exchange
     App --> Orders["pages/Orders.jsx"]
     App --> Watchlist["pages/Watchlist.jsx<br/>one watchlist: its stocks,<br/>add from search, empty state"]
     App --> Risk["pages/Risk.jsx<br/>command bar, headline tiles,<br/>12 panels, data notes"]
@@ -271,7 +275,7 @@ flowchart TB
 
     subgraph lib["lib/ + hooks/"]
         api["lib/api.js<br/>every backend call"]
-        helpers["lib/format.js, holdings.js,<br/>summaryDiff.js, summarySections.js,<br/>lotCards.js, listPanes.js,<br/>watchlists.js (localStorage store),<br/>orderTicket.js (ticket maths)"]
+        helpers["lib/format.js, holdings.js,<br/>summaryDiff.js, summarySections.js,<br/>lotCards.js, listPanes.js,<br/>watchlists.js (localStorage store),<br/>orderTicket.js (ticket maths),<br/>exchange.js (conversion maths)"]
         riskhelpers["lib/riskData.js (one GET /risk<br/>shared by every panel),<br/>riskLayout.js, riskFormat.js,<br/>riskExplainers.js (ⓘ copy)"]
         conhelpers["lib/connections.js (map layout,<br/>filters, tooltips; pure),<br/>connectionsPage.js (inspector, list,<br/>find; pure), connectionTexts.js (ⓘ),<br/>stockNav.js (open another stock),<br/>hooks/useConnections.js (data + map)"]
         hooks["hooks/useFetch, useLogin,<br/>useResizableWidth, useStockDrop,<br/>usePrices, useStockSearch,<br/>useMenu, appearance, textSize"]
@@ -281,7 +285,7 @@ flowchart TB
         tauri["appSession, appGateway,<br/>appApiKey, appSettings,<br/>appUpdater, appWindow,<br/>appLinks"]
     end
 
-    App & Markets & Watchlist & Orders & HoldingDetail & Ticket & Confirm & Settings --> api
+    App & Markets & Exchange & Convert & Watchlist & Orders & HoldingDetail & Ticket & Confirm & Settings --> api
     RiskTile & RiskPanel & Risk --> riskhelpers --> api
     detail & ConPage --> conhelpers --> api
     api -->|"HTTP / streams"| BE[["Python backend"]]
